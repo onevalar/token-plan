@@ -3,7 +3,7 @@ fn main() {
     tauri_build::build();
     // The development helper uses SwiftPM's executable-relative resource lookup.
     // Release packaging remains disabled until signing/updater migration is complete.
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", not(feature = "store")))]
     {
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
         let target = out.ancestors().nth(3).unwrap();

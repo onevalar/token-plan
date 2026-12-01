@@ -18,7 +18,7 @@ print(json.dumps({
     "version": sys.argv[1],
     "identifier": sys.argv[2],
     "app": {"windows": [{**json.load(open("src-tauri/tauri.conf.json"))["app"]["windows"][0], "title": "TokenPlan"}]},
-    "bundle": {"externalBin": [], "macOS": {"frameworks": []}, "resources": {}},
+    "bundle": {"externalBin": [], "macOS": {"frameworks": []}, "resources": None},
     "plugins": {"updater": None},
 }))
 PY
