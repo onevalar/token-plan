@@ -172,4 +172,45 @@ final class AntigravityMultiAccountTests: XCTestCase {
         XCTAssertEqual(query["code_challenge_method"], "S256")
         XCTAssertTrue((query["scope"] ?? "").contains("userinfo.email"))
     }
+
+    func testPersistingSecondGoogleAccountPreservesExistingPrimaryCardAndCreatesSecondCard() async throws {
+        let defaults = makeScratchDefaults()
+        let files = FakeFiles()
+        let savedStore = AntigravitySavedAccountsStore(
+            accountsPath: "/tmp/ag/accounts.json",
+            keychainIdentityPath: "/tmp/ag/kc.json",
+            files: files
+        )
+        let alice = AntigravityAccountIdentity(googleID: "google-alice", email: "alice@gmail.com")
+        let bob = AntigravityAccountIdentity(googleID: "google-bob", email: "bob@gmail.com")
+        let coordinator = AntigravityOAuthCoordinator(
+            usageClient: AntigravityUsageClient(lsHTTP: FakeHTTPClient(response: HTTPResponse(statusCode: 404, headers: [:], body: Data())), http: FakeHTTPClient(response: HTTPResponse(statusCode: 404, headers: [:], body: Data()))),
+            authStore: AntigravityAuthStore(keychain: FakeKeychain(nil), files: files),
+            savedStore: savedStore
+        )
+
+        let firstID = try await coordinator.persistAuthorizedAccount(
+            identity: alice,
+            accessToken: "access-alice",
+            refreshToken: "refresh-alice",
+            expiresIn: 3600,
+            label: "Primary",
+            defaults: defaults
+        )
+        let secondID = try await coordinator.persistAuthorizedAccount(
+            identity: bob,
+            accessToken: "access-bob",
+            refreshToken: "refresh-bob",
+            expiresIn: 3600,
+            label: "Backup",
+            defaults: defaults
+        )
+
+        XCTAssertEqual(firstID, "antigravity")
+        XCTAssertEqual(secondID, ProviderAccountID.make(family: "antigravity", identityKey: "google-bob"))
+        XCTAssertEqual(savedStore.loadAccounts().map(\.email), ["alice@gmail.com", "bob@gmail.com"])
+        let enablement = ProviderEnablementStore(defaults: defaults)
+        XCTAssertTrue(enablement.isEnabled(firstID))
+        XCTAssertTrue(enablement.isEnabled(secondID))
+    }
 }

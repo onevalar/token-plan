@@ -63,6 +63,18 @@ pub struct OAuthPollReply {
     pub state: DesktopState,
 }
 
+pub(crate) fn oauth_start_account_id(target_id: Option<String>) -> Result<String, String> {
+    let account_id = target_id.unwrap_or_default();
+    if !account_id.is_empty()
+        && account_id != "antigravity"
+        && !account_id.starts_with("antigravity@")
+        && !account_id.starts_with("antigravity:")
+    {
+        return Err("unsupported_provider".into());
+    }
+    Ok(account_id)
+}
+
 #[tauri::command]
 pub async fn antigravity_oauth_start(
     app: tauri::AppHandle,
@@ -72,13 +84,7 @@ pub async fn antigravity_oauth_start(
     if label.chars().count() > 120 || label.chars().any(char::is_control) {
         return Err("invalid_label".into());
     }
-    let account_id = target_id.unwrap_or_else(|| "antigravity".into());
-    if account_id != "antigravity"
-        && !account_id.starts_with("antigravity@")
-        && !account_id.starts_with("antigravity:")
-    {
-        return Err("unsupported_provider".into());
-    }
+    let account_id = oauth_start_account_id(target_id)?;
     let bridge = app.state::<bridge::Bridge>();
     let _op = bridge.operations().lock().await;
     let (_, reply) = bridge
@@ -170,7 +176,15 @@ pub async fn antigravity_oauth_cancel(
 
 #[cfg(test)]
 mod tests {
-    use super::is_allowed_google_oauth_url;
+    use super::{is_allowed_google_oauth_url, oauth_start_account_id};
+
+    #[test]
+    fn add_account_sends_empty_target_so_existing_primary_card_never_blocks_a_second_google_account() {
+        assert_eq!(oauth_start_account_id(None).unwrap(), "");
+        assert_eq!(oauth_start_account_id(Some("antigravity".into())).unwrap(), "antigravity");
+        assert_eq!(oauth_start_account_id(Some("antigravity@1234abcd".into())).unwrap(), "antigravity@1234abcd");
+        assert!(oauth_start_account_id(Some("claude".into())).is_err());
+    }
 
     #[test]
     fn allows_only_google_oauth_v2_authorization_urls() {

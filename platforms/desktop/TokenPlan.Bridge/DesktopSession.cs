@@ -214,8 +214,8 @@ public sealed partial class DesktopSession : IDisposable
         var value = request.TryGetProperty("value", out var v) ? v : default;
         if (method == "oauthStart")
         {
-            var targetAccount = id is "" or "antigravity" ? null : results.GetValueOrDefault(id);
-            if (id is not ("" or "antigravity") && (targetAccount == null || targetAccount.Id != "antigravity"))
+            var targetAccount = id == "" ? null : results.GetValueOrDefault(id);
+            if (id != "" && (targetAccount == null || targetAccount.Id != "antigravity"))
                 throw new InvalidDataException();
             var label = value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
             if (label.Length > 120 || label.Any(char.IsControl)) throw new InvalidDataException();

@@ -25,7 +25,6 @@
  onDestroy(() => {
   alive = false;
   stopTimer();
-  if (session) void invoke('antigravity_oauth_cancel', {sessionId: session.sessionId}).catch(() => {});
  });
 
  async function pollOnce(sessionId: string) {
