@@ -81,7 +81,9 @@ jobs:
         # (~4 minutes); Chromium uses only the precompiled headless shell.
         run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} ${{ matrix.target.browser == 'chromium' && '--only-shell' || '' }} ${{ matrix.target.browser }}
       - name: Verify interface and platform layouts
-        run: npm run test:release-ui -- --project='${{ matrix.target.platform }}-*' --shard=${{ matrix.shard }}/4
+        # The localized layout cases exercise every style in both themes and
+        # can exceed Playwright's 30-second default on macOS WebKit runners.
+        run: npm run test:release-ui -- --project='${{ matrix.target.platform }}-*' --shard=${{ matrix.shard }}/4 ${{ runner.os == 'macOS' && '--timeout=45000' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
