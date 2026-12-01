@@ -58,9 +58,10 @@ fn main() {
     let builder=tauri::Builder::default();
     #[cfg(target_os="macos")]
     let builder=builder.plugin(tauri_nspanel::init());
+    #[cfg(not(feature="store"))]
+    let builder=builder.plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(shortcuts::Binding::default())
         .manage(notifications::Alerts::default())

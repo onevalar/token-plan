@@ -28,6 +28,7 @@ targets:
       - path: PrivacyInfo.xcprivacy
       - path: ../../Sources/OpenUsage/Resources/ProviderIcons
         type: folder
+      - path: ../../Sources/OpenUsage/Resources/AppIcon-capsule-refined.png
       - path: ../../Sources/OpenUsage/Resources/LICENSE.txt
       - path: ../../Sources/OpenUsage/Resources/pricing_supplement.json
       - path: ../../Sources/OpenUsage/Resources/pricing_litellm_snapshot.json
@@ -84,11 +85,70 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: OpenUsage
+  TokenPlanStoreBridge:
+    type: tool
+    platform: macOS
+    sources:
+      - tauri/BridgeMain.swift
+    settings:
+      base:
+        PRODUCT_NAME: tokenplan-store-bridge
+        LD_RUNPATH_SEARCH_PATHS: '$(inherited) @executable_path/../Frameworks'
+        CODE_SIGNING_ALLOWED: NO
+        SKIP_INSTALL: YES
+    dependencies:
+      - target: OpenUsage
+        embed: false
+  TokenPlanDesktop:
+    type: application
+    platform: macOS
+    sources:
+      - tauri/launcher.c
+      - PrivacyInfo.xcprivacy
+      - ../../assets/AppIcon.icns
+    info:
+      path: tauri/Info.plist
+      properties:
+        CFBundleDisplayName: TokenPlan
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleIconFile: AppIcon
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSUIElement: true
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.onevalar.tokenplan
+        CODE_SIGN_ENTITLEMENTS: generated/TokenPlan.entitlements
+        MARKETING_VERSION: '2.3.6'
+        CURRENT_PROJECT_VERSION: '5'
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SKIP_INSTALL: NO
+        DEBUG_INFORMATION_FORMAT: dwarf
+    dependencies:
+      - target: OpenUsage
+        embed: true
+      - target: TokenPlanStoreBridge
+        link: false
+        embed: false
+    postBuildScripts:
+      - name: Build and embed Tauri app
+        script: '"$SRCROOT/tauri/build-app.sh"'
+        basedOnDependencyAnalysis: false
 schemes:
   TokenPlan:
     build:
       targets:
         TokenPlan: all
+    test:
+      targets: [StoreTests]
+    archive:
+      config: Release
+  TokenPlanDesktop:
+    build:
+      targets:
+        TokenPlanDesktop: all
     test:
       targets: [StoreTests]
     archive:

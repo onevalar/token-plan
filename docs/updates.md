@@ -34,7 +34,11 @@ signed two ways — Apple notarization plus TokenPlan's own signature — and th
 doesn't match. This is only available in the official signed release build, not in local developer
 builds.
 
-## TestFlight distribution (1.0.0)
+## TestFlight distribution
+
+See [TokenPlan macOS TestFlight](XCODE_CLOUD.md) for the current Tauri desktop app.
+
+### Native SwiftUI builds (1.0.0)
 
 The independent Xcode project in `platforms/macos-store` builds the native app for TestFlight.
 It enables App Sandbox and excludes Sparkle, the bundled command-line executable and the CLI

@@ -21,7 +21,14 @@ impl Bridge {
         let mut command = Command::new(path);
         command.arg("--desktop-bridge").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
         #[cfg(target_os = "macos")]
-        command.env("TOKENPLAN_DESKTOP_SHELL_PID",std::process::id().to_string()).env("TOKENPLAN_DEFAULTS_SUITE", std::env::var("TOKENPLAN_DEFAULTS_SUITE").unwrap_or_else(|_| "com.onevalar.tokenplan".into()));
+        {
+            let domain = if cfg!(feature="store") {
+                option_env!("TOKENPLAN_STORE_BUNDLE_ID").unwrap_or("com.onevalar.tokenplan").into()
+            } else {
+                std::env::var("TOKENPLAN_DEFAULTS_SUITE").unwrap_or_else(|_| "com.onevalar.tokenplan".into())
+            };
+            command.env("TOKENPLAN_DESKTOP_SHELL_PID",std::process::id().to_string()).env("TOKENPLAN_DEFAULTS_SUITE", domain);
+        }
         #[cfg(target_os = "windows")]
         command.creation_flags(0x08000000);
         let mut child = command.spawn().map_err(|_| "bridge_unavailable")?;

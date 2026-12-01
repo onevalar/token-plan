@@ -32,11 +32,12 @@ import {usePanelHeight} from './usePanelHeight';
 
 type Page='home'|'detail'|'settings'|'configure'|'add'|'history'|'about'|'updates';
 type Route={key:number;page:Page;accountId?:string;setupId?:string;editing?:boolean;focusManagement?:boolean;range?:string};
+const storeBuild = import.meta.env.VITE_TOKENPLAN_STORE === '1';
 export function DesktopApp() {
  const {state,send,busy,error}=useDesktop();
  const quotaSamples=useQuotaSamples(state?.accounts);
  const {feedback,refresh:refreshWithFeedback,refreshing}=useRefreshFeedback(send);
- const updater=useUpdater(import.meta.env.VITE_MAC_NAVIGATION_PREVIEW!=='1'&&(state?.settings.autoUpdates??false));
+ const updater=useUpdater(!storeBuild&&import.meta.env.VITE_MAC_NAVIGATION_PREVIEW!=='1'&&(state?.settings.autoUpdates??false));
  const [platform,setPlatform]=useState('');
  const [reduceTransparency,setReduceTransparency]=useState(false);
  useEffect(()=>{
@@ -136,7 +137,8 @@ export function DesktopApp() {
      </Button></>}
     {current.page==='configure'&&<Button size="sm" variant="ghost" onClick={addAccount}><Plus size={16}/>{tr('Add Account')}</Button>}
     {current.page==='home'&&<DropdownMenu label={basic.more} iconOnly icon={<Ellipsis size={19}/>} items={[
-     {label:t.settings,onSelect:()=>push('settings')},{label:tr('Subscription Management'),onSelect:()=>push('configure')},{label:tr('Usage Statistics'),onSelect:()=>push('history')},{label:t.checkUpdates,separatorBefore:true,onSelect:()=>{push('updates');void updater.checkNow();}},{label:basic.about,separatorBefore:false,onSelect:()=>push('about')},
+     {label:t.settings,onSelect:()=>push('settings')},{label:tr('Subscription Management'),onSelect:()=>push('configure')},{label:tr('Usage Statistics'),onSelect:()=>push('history')},
+     ...storeBuild?[]:[{label:t.checkUpdates,separatorBefore:true,onSelect:()=>{push('updates');void updater.checkNow();}}],{label:basic.about,separatorBefore:storeBuild,onSelect:()=>push('about')},
      {label:basic.quit,separatorBefore:true,onSelect:()=>{void invoke('quit');}},
     ]}/>}
    </div>

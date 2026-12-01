@@ -394,7 +394,7 @@ func expandHome(_ path: String) -> String {
     guard path == "~" || path.hasPrefix("~/") else { return path }
     #if APP_STORE_BUILD
     // Keys entered in TokenPlan remain in its own container, separate from companion-app files.
-    if path.hasPrefix("~/.config/tokenplan/") {
+    if path.hasPrefix("~/.config/tokenplan/") || path.hasPrefix("~/Library/Application Support/TokenPlan/") {
         return FileManager.default.homeDirectoryForCurrentUser.path + String(path.dropFirst())
     }
     #endif

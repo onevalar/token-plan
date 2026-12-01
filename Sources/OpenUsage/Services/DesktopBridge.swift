@@ -4,6 +4,23 @@ import Darwin
 /// Private JSON-lines protocol for the bundled Tauri helper. Never exports auth stores or keys.
 @MainActor
 public final class DesktopBridge {
+    /// Run the bundled helper protocol until the parent closes stdin.
+    public static func serve(defaults: UserDefaults) async {
+        UserDefaults.standard.setVolatileDomain(["AppleLanguages": ["en"]], forName: UserDefaults.argumentDomain)
+        var bridge = await DesktopBridge(defaults: defaults)
+        while let line = await Task.detached(priority: .utility, operation: { readLine() }).value {
+            let data = Data(line.utf8)
+            if let request = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               request["method"] as? String == "discover" {
+                bridge = await DesktopBridge(defaults: defaults)
+                FileHandle.standardOutput.write(await bridge.execute(Data(#"{"method":"refresh"}"#.utf8)))
+            } else {
+                FileHandle.standardOutput.write(await bridge.execute(data))
+            }
+            FileHandle.standardOutput.write(Data("\n".utf8))
+        }
+    }
+
     private let defaults: UserDefaults
     private var registry: WidgetRegistry
     private var runtimes: [ProviderRuntime]

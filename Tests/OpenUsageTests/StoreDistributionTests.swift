@@ -36,6 +36,8 @@ final class StoreDistributionTests: XCTestCase {
     func testUserKeysStayInsideContainer() {
         XCTAssertEqual(expandHome("~/.config/tokenplan/deepseek.json"),
                        FileManager.default.homeDirectoryForCurrentUser.path + "/.config/tokenplan/deepseek.json")
+        XCTAssertEqual(expandHome(AntigravitySavedAccountsStore.defaultAccountsPath),
+                       FileManager.default.homeDirectoryForCurrentUser.path + "/Library/Application Support/TokenPlan/antigravity/accounts.json")
         XCTAssertEqual(expandHome("~/.codex/auth.json"), ProviderHome.directory.path + "/.codex/auth.json")
     }
     #endif
