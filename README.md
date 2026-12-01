@@ -14,13 +14,13 @@
 ## 下载
 
 <!-- download-links:start -->
-当前正式版：**2.3.6** · [发布说明](https://github.com/onevalar/token-plan/releases/tag/v2.3.6)
+当前正式版：**2.3.7** · [发布说明](https://github.com/onevalar/token-plan/releases/tag/v2.3.7)
 
 | 系统 | 安装包 | 平台要求 |
 | --- | --- | --- |
-| **macOS** | [下载 DMG](https://github.com/onevalar/token-plan/releases/download/v2.3.6/TokenPlan_2.3.6_universal.dmg) | macOS 15 及以上；Apple Silicon / Intel 通用版 |
-| **Windows** | [下载 EXE](https://github.com/onevalar/token-plan/releases/download/v2.3.6/TokenPlan_2.3.6_x64-setup.exe) | Windows x64；需要 WebView2 |
-| **Linux** | [下载 AppImage](https://github.com/onevalar/token-plan/releases/download/v2.3.6/TokenPlan_2.3.6_amd64.AppImage) · [下载 DEB](https://github.com/onevalar/token-plan/releases/download/v2.3.6/TokenPlan_2.3.6_amd64.deb) | Ubuntu 24.04 x64 验证；需要图形桌面 |
+| **macOS** | [下载 DMG](https://github.com/onevalar/token-plan/releases/download/v2.3.7/TokenPlan_2.3.7_universal.dmg) | macOS 15 及以上；Apple Silicon / Intel 通用版 |
+| **Windows** | [下载 EXE](https://github.com/onevalar/token-plan/releases/download/v2.3.7/TokenPlan_2.3.7_x64-setup.exe) | Windows x64；需要 WebView2 |
+| **Linux** | [下载 AppImage](https://github.com/onevalar/token-plan/releases/download/v2.3.7/TokenPlan_2.3.7_amd64.AppImage) · [下载 DEB](https://github.com/onevalar/token-plan/releases/download/v2.3.7/TokenPlan_2.3.7_amd64.deb) | Ubuntu 24.04 x64 验证；需要图形桌面 |
 
 <!-- download-links:end -->
 

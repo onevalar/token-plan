@@ -1,7 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
-        <item><title>TokenPlan 2.3.6</title><sparkle:version>1796106261</sparkle:version><sparkle:shortVersionString>2.3.6</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.6
+        <item><title>TokenPlan 2.3.7</title><sparkle:version>1796113852</sparkle:version><sparkle:shortVersionString>2.3.7</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.7
+
+- 修复 Antigravity 添加第二个 Google 账号时被已有账号限制的问题。完成浏览器授权后，可以分别查看两个账号的用量。
+- 简化 Google 登录按钮和授权提示文案。
+
+macOS、Windows 和 Linux AppImage 用户可在软件内检查更新。Ubuntu DEB 用户请下载安装新版 DEB。
+&lt;/pre&gt;</description><enclosure url="https://github.com/onevalar/token-plan/releases/download/v2.3.7/TokenPlan_2.3.7_universal.dmg" length="31354420" type="application/octet-stream" sparkle:edSignature="cK5RwiHBlSjrD6kDPt81e4gnm47xiPiTkfO09Xxr3JvJUxMllqYS8nhGJCrwY47nYmbon0R1Rs58bAT7yDpODw==" /></item><item><title>TokenPlan 2.3.6</title><sparkle:version>1796106261</sparkle:version><sparkle:shortVersionString>2.3.6</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.6
 
 - Antigravity 支持通过浏览器添加多个 Google 账号，并分别查看用量。
 - 新增 OpenAI API 和 Anthropic API 的组织用量统计，优化首页用量样式与统计图表。
