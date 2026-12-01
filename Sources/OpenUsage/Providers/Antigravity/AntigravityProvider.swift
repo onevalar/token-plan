@@ -14,9 +14,23 @@ import Foundation
 /// which are 5h-only — the weekly meters read "No data" there.
 @MainActor
 final class AntigravityProvider: ProviderRuntime {
-    let provider = Provider(id: "antigravity", displayName: "Antigravity", icon: .providerMark("antigravity"))
+    static func makeProvider(
+        id: String = "antigravity",
+        displayName: String = "Antigravity",
+        accountLabel: String? = nil
+    ) -> Provider {
+        Provider(
+            id: id,
+            displayName: displayName,
+            icon: .providerMark("antigravity"),
+            accountLabel: accountLabel
+        )
+    }
 
+    let provider: Provider
+    let expectedIdentity: AntigravityAccountIdentity?
     let authStore: AntigravityAuthStore
+    let savedAccountsStore: AntigravitySavedAccountsStore
     let usageClient: AntigravityUsageClient
     let discovery: LanguageServerDiscovery
     let dbUsageScanner: AntigravityDbUsageScanner
@@ -26,14 +40,20 @@ final class AntigravityProvider: ProviderRuntime {
     private static let usageSourceNote = "From your Antigravity conversations (estimated)"
 
     init(
+        provider: Provider = AntigravityProvider.makeProvider(),
+        expectedIdentity: AntigravityAccountIdentity? = nil,
         authStore: AntigravityAuthStore = AntigravityAuthStore(),
+        savedAccountsStore: AntigravitySavedAccountsStore = AntigravitySavedAccountsStore(),
         usageClient: AntigravityUsageClient = AntigravityUsageClient(),
         discovery: LanguageServerDiscovery = LanguageServerDiscovery(),
         dbUsageScanner: AntigravityDbUsageScanner = AntigravityDbUsageScanner(),
         now: @escaping @Sendable () -> Date = Date.init,
         pricing: @escaping @Sendable () async -> ModelPricing = { await ModelPricingStore.shared.current() }
     ) {
+        self.provider = provider
+        self.expectedIdentity = expectedIdentity
         self.authStore = authStore
+        self.savedAccountsStore = savedAccountsStore
         self.usageClient = usageClient
         self.discovery = discovery
         self.dbUsageScanner = dbUsageScanner
@@ -43,15 +63,15 @@ final class AntigravityProvider: ProviderRuntime {
 
     var widgetDescriptors: [WidgetDescriptor] {
         [
-            .percent(id: AntigravityMetric.geminiID, provider: provider, title: AntigravityMetric.sessionLabel, sessionStartSignal: .zeroUsage)
+            .percent(id: "\(provider.id).geminiPro", provider: provider, title: AntigravityMetric.sessionLabel, sessionStartSignal: .zeroUsage)
                 .exportingLimit("geminiSession", unit: "percent"),
-            .percent(id: AntigravityMetric.geminiWeeklyID, provider: provider, title: AntigravityMetric.weeklyLabel)
+            .percent(id: "\(provider.id).geminiWeekly", provider: provider, title: AntigravityMetric.weeklyLabel)
                 .exportingLimit("geminiWeekly", unit: "percent"),
-            .percent(id: AntigravityMetric.claudeID, provider: provider, title: AntigravityMetric.claudeLabel, sessionStartSignal: .zeroUsage)
+            .percent(id: "\(provider.id).claude", provider: provider, title: AntigravityMetric.claudeLabel, sessionStartSignal: .zeroUsage)
                 .exportingLimit("nonGeminiSession", unit: "percent"),
-            .percent(id: AntigravityMetric.claudeWeeklyID, provider: provider, title: AntigravityMetric.claudeWeeklyLabel)
+            .percent(id: "\(provider.id).claudeWeekly", provider: provider, title: AntigravityMetric.claudeWeeklyLabel)
                 .exportingLimit("nonGeminiWeekly", unit: "percent"),
-            .percent(id: AntigravityMetric.argonWeeklyID, provider: provider, title: AntigravityMetric.argonWeeklyLabel)
+            .percent(id: "\(provider.id).argonWeekly", provider: provider, title: AntigravityMetric.argonWeeklyLabel)
                 .exportingLimit("argonWeekly", unit: "percent"),
             .usageTrend(provider: provider)
                 .exportingHistory(
@@ -63,6 +83,12 @@ final class AntigravityProvider: ProviderRuntime {
     }
 
     func hasLocalCredentials() async -> Bool {
+        if let expectedIdentity {
+            let savedStore = self.savedAccountsStore
+            if await loadOffMainActor({ savedStore.loadAccount(googleID: expectedIdentity.googleID) != nil }) {
+                return true
+            }
+        }
         // The Keychain login is the source of truth. The app-owned access-token cache is derivative
         // and must never independently enable the provider after logout.
         do {
@@ -82,7 +108,11 @@ final class AntigravityProvider: ProviderRuntime {
 
     func refresh() async -> ProviderSnapshot {
         do {
-            var result = try await probe()
+            var result = if let expectedIdentity {
+                try await probeScopedAccount(expectedIdentity)
+            } else {
+                try await probe()
+            }
             let refreshedAt = now()
             var usageHistory: ProviderUsageHistory?
 
@@ -108,21 +138,24 @@ final class AntigravityProvider: ProviderRuntime {
                 )
             }
 
-            return ProviderSnapshot.make(
+            var snapshot = ProviderSnapshot.make(
                 provider: provider,
                 plan: result.plan,
                 lines: result.lines,
                 refreshedAt: refreshedAt,
                 usageHistory: usageHistory
             )
+            snapshot.accountEmail = result.accountEmail ?? expectedIdentity?.email
+            return snapshot
         } catch {
             return ProviderSnapshot.error(provider: provider, error: error)
         }
     }
 
-    private struct StrategyResult {
+    struct StrategyResult {
         var plan: String?
         var lines: [MetricLine]
+        var accountEmail: String? = nil
     }
 
     private func probe() async throws -> StrategyResult {
@@ -290,13 +323,13 @@ final class AntigravityProvider: ProviderRuntime {
         throw AntigravityError.notSignedIn
     }
 
-    private enum CloudCodeProbe {
+    enum CloudCodeProbe {
         case success(StrategyResult)
         case authFailed
         case unavailable
     }
 
-    private func fetchCloudCode(token: String) async -> CloudCodeProbe {
+    func fetchCloudCode(token: String) async -> CloudCodeProbe {
         // Resolve the account project before querying any quota endpoint.
         // Missing project can return 403 even when the OAuth credential is valid.
         var plan: String?

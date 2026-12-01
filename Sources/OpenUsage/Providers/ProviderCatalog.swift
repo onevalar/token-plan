@@ -8,6 +8,7 @@ enum ProviderCatalog {
         defaults: UserDefaults = .standard,
         claudeCards: [ClaudeAccountCard] = [],
         codex: CodexAccountDiscovery = CodexAccountDiscovery(),
+        antigravityCards: [AntigravityAccountCard] = [],
         claudeIdentityKeys: [String: String] = [:]
     ) -> [ProviderRuntime] {
         // Default provider order (see AGENTS.md "## Providers"): the three established providers first,
@@ -68,10 +69,24 @@ enum ProviderCatalog {
                 )
             }
         }
+        let antigravityScanner = AntigravityDbUsageScanner()
+        let antigravityProviders: [ProviderRuntime] = antigravityCards.isEmpty
+            ? [AntigravityProvider(dbUsageScanner: antigravityScanner)]
+            : antigravityCards.map { card in
+                AntigravityProvider(
+                    provider: AntigravityProvider.makeProvider(
+                        id: card.id,
+                        displayName: card.displayName,
+                        accountLabel: card.identity.email
+                    ),
+                    expectedIdentity: card.identity,
+                    dbUsageScanner: antigravityScanner
+                )
+            }
         providers += [
             CursorProvider(),
-            AmpProvider(),
-            AntigravityProvider(),
+            AmpProvider()
+        ] + antigravityProviders + [
             AnthropicProvider(),
             CopilotProvider(defaults: defaults),
             DeepSeekProvider(),

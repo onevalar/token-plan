@@ -23,7 +23,7 @@ struct Provider: Identifiable, Hashable {
     var menuBarEntryLabel: String {
         guard let accountLabel else { return displayName }
         let family = ProviderAccountID.family(of: id)
-        let service = family == "claude" ? "Claude" : family == "codex" ? "Codex" : displayName
+        let service = family == "claude" ? "Claude" : family == "codex" ? "Codex" : family == "antigravity" ? "Antigravity" : displayName
         return "\(service)-\(accountLabel)"
     }
 

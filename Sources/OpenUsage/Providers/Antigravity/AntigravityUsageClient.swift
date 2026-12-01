@@ -16,6 +16,18 @@ enum TokenRefreshOutcome: Sendable {
     case unavailable
 }
 
+enum AuthorizationCodeOutcome: Sendable {
+    case exchanged(accessToken: String, refreshToken: String?, expiresIn: Double)
+    case authFailed
+    case unavailable
+}
+
+enum UserInfoOutcome: Sendable {
+    case ok(AntigravityAccountIdentity)
+    case authFailed
+    case unavailable
+}
+
 /// All network I/O for Antigravity: the local language-server RPC (loopback HTTPS, self-signed), the
 /// Google Cloud Code endpoints, and the Google OAuth token refresh.
 struct AntigravityUsageClient: Sendable {
@@ -31,7 +43,16 @@ struct AntigravityUsageClient: Sendable {
     static let loadCodeAssistPath = "/v1internal:loadCodeAssist"
     static let retrieveQuotaPath = "/v1internal:retrieveUserQuota"
     static let quotaSummaryPath = "/v1internal:retrieveUserQuotaSummary"
+    static let googleAuthURL = "https://accounts.google.com/o/oauth2/v2/auth"
     static let googleOAuthURL = "https://oauth2.googleapis.com/token"
+    static let googleUserInfoURL = "https://www.googleapis.com/oauth2/v2/userinfo"
+    static let oauthScopes = [
+        "https://www.googleapis.com/auth/cloud-platform",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/userinfo.profile",
+        "https://www.googleapis.com/auth/cclog",
+        "https://www.googleapis.com/auth/experimentsandconfigs"
+    ]
     // Google OAuth "installed application" client credentials, extracted verbatim from the Antigravity
     // app bundle — the same pair the shipped app and the legacy Tauri plugin use. For installed-app OAuth
     // clients Google does not treat the "secret" as confidential (it ships in every copy of the client),
@@ -145,14 +166,91 @@ struct AntigravityUsageClient: Sendable {
             return .unavailable // 5xx and anything else — transient
         }
     }
+
+    /// Exchange a loopback authorization code + PKCE verifier for access and refresh tokens.
+    func exchangeAuthorizationCode(_ code: String, redirectURI: String, codeVerifier: String) async -> AuthorizationCodeOutcome {
+        guard let url = URL(string: Self.googleOAuthURL) else { return .unavailable }
+        let form = [
+            "client_id=\(Self.googleClientID.urlFormEncoded)",
+            "client_secret=\(Self.googleClientSecret.urlFormEncoded)",
+            "code=\(code.urlFormEncoded)",
+            "redirect_uri=\(redirectURI.urlFormEncoded)",
+            "code_verifier=\(codeVerifier.urlFormEncoded)",
+            "grant_type=authorization_code"
+        ].joined(separator: "&")
+        let request = HTTPRequest(
+            method: "POST",
+            url: url,
+            headers: ["Content-Type": "application/x-www-form-urlencoded"],
+            body: Data(form.utf8),
+            timeout: 15
+        )
+        guard let response = try? await http.send(request) else { return .unavailable }
+        switch response.statusCode {
+        case 200..<300:
+            guard let decoded = try? JSONDecoder().decode(GoogleTokenResponse.self, from: response.body),
+                  let access = decoded.accessToken?.nilIfEmpty
+            else {
+                return .unavailable
+            }
+            return .exchanged(
+                accessToken: access,
+                refreshToken: decoded.refreshToken?.nilIfEmpty,
+                expiresIn: decoded.expiresIn ?? 3600
+            )
+        case 408, 429:
+            return .unavailable
+        case 400..<500:
+            return .authFailed
+        default:
+            return .unavailable
+        }
+    }
+
+    /// Resolve the Google account ID and email for an Antigravity OAuth access token.
+    func fetchUserInfo(token: String) async -> UserInfoOutcome {
+        guard let url = URL(string: Self.googleUserInfoURL) else { return .unavailable }
+        let request = HTTPRequest(
+            method: "GET",
+            url: url,
+            headers: [
+                "Accept": "application/json",
+                "Authorization": "Bearer \(token)"
+            ],
+            body: nil,
+            timeout: 10
+        )
+        guard let response = try? await http.send(request) else { return .unavailable }
+        switch response.statusCode {
+        case 200..<300:
+            guard let decoded = try? JSONDecoder().decode(GoogleUserInfoResponse.self, from: response.body),
+                  let email = decoded.email?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().nilIfEmpty
+            else {
+                return .unavailable
+            }
+            let googleID = decoded.id?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? email
+            return .ok(AntigravityAccountIdentity(googleID: googleID, email: email))
+        case 401:
+            return .authFailed
+        default:
+            return .unavailable
+        }
+    }
 }
 
 struct GoogleTokenResponse: Decodable {
     let accessToken: String?
+    let refreshToken: String?
     let expiresIn: Double?
 
     enum CodingKeys: String, CodingKey {
         case accessToken = "access_token"
+        case refreshToken = "refresh_token"
         case expiresIn = "expires_in"
     }
+}
+
+private struct GoogleUserInfoResponse: Decodable {
+    let id: String?
+    let email: String?
 }

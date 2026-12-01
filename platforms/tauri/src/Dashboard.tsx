@@ -42,7 +42,7 @@ export function problemAction(a:Account,run:{open:(id:string)=>void;settings:(id
  const kind=connectionAction(a);
  if(a.apiKey&&/\bkey\b/i.test(a.error))return {label:'Set API Key',run:()=>run.settings(a.id)};
  if(kind==='retry')return {label:'Try Again',run:()=>run.retry(a.id)};
- if(kind==='login'&&['claude','codex'].includes(a.family))return {label:'Sign In Again',run:()=>run.open(a.id)};
+ if(kind==='login'&&['claude','codex','antigravity'].includes(a.family))return {label:'Sign In Again',run:()=>run.open(a.id)};
  if(kind==='inspect')return {label:'Check Connection',run:()=>run.open(a.id)};
  return {label:'View Details',run:()=>run.open(a.id)};
 }

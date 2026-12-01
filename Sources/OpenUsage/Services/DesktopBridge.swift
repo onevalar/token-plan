@@ -5,19 +5,21 @@ import Darwin
 @MainActor
 public final class DesktopBridge {
     private let defaults: UserDefaults
-    private let registry: WidgetRegistry
-    private let runtimes: [ProviderRuntime]
-    private let accounts: ProviderAccountsStore
-    private let enablement: ProviderEnablementStore
-    private let layout: LayoutStore
-    private let snapshotCache: ProviderSnapshotCache
-    private let store: WidgetDataStore
-    private let observedIdentities: [String: String]
-    private let loginDirectories: [String: [String]]
-    private let notes: SubscriptionNotesStore
+    private var registry: WidgetRegistry
+    private var runtimes: [ProviderRuntime]
+    private var accounts: ProviderAccountsStore
+    private var enablement: ProviderEnablementStore
+    private var layout: LayoutStore
+    private var snapshotCache: ProviderSnapshotCache
+    private var store: WidgetDataStore
+    private var observedIdentities: [String: String]
+    private var loginDirectories: [String: [String]]
+    private var notes: SubscriptionNotesStore
+    private var seenOAuthGeneration: Int
 
     public init(defaults: UserDefaults) async {
         self.defaults = defaults
+        self.seenOAuthGeneration = AntigravityOAuthCoordinator.shared.completedGeneration
         // Only the private bundled helper sets this callback; notify its owning shell.
         let shellPID = getppid()
         if ProcessInfo.processInfo.environment["TOKENPLAN_DESKTOP_SHELL_PID"] == String(shellPID) {
@@ -28,13 +30,44 @@ public final class DesktopBridge {
         SettingsMigrator.migrate(defaults: defaults, domainName: domain)
         LoginShellEnvironment.shared.prewarm()
         await ShellEnvironmentSnapshotStore(defaults: defaults).startRefreshTask().value
+        let built = await Self.buildComponents(defaults: defaults, fresh: fresh, checkNewProviders: true)
+        self.registry = built.registry
+        self.runtimes = built.runtimes
+        self.accounts = built.accounts
+        self.enablement = built.enablement
+        self.layout = built.layout
+        self.snapshotCache = built.snapshotCache
+        self.store = built.store
+        self.observedIdentities = built.observedIdentities
+        self.loginDirectories = built.loginDirectories
+        self.notes = built.notes
+        // An Admin key can be replaced outside the app. Verify the current organization before
+        // painting a persisted API report; the cache already requires a fresh fetch on launch.
+        self.store.snapshots["openai"] = nil
+        self.store.snapshots["anthropic"] = nil
+    }
+
+    private struct Components {
+        var registry: WidgetRegistry
+        var runtimes: [ProviderRuntime]
+        var accounts: ProviderAccountsStore
+        var enablement: ProviderEnablementStore
+        var layout: LayoutStore
+        var snapshotCache: ProviderSnapshotCache
+        var store: WidgetDataStore
+        var observedIdentities: [String: String]
+        var loginDirectories: [String: [String]]
+        var notes: SubscriptionNotesStore
+    }
+
+    private static func buildComponents(defaults: UserDefaults, fresh: Bool, checkNewProviders: Bool) async -> Components {
         let assembly = await ProviderAccountAssembly.make(defaults: defaults, waitsForLoginShell: true)
         let accounts = ProviderAccountsStore(defaults: defaults)
         let enablement = ProviderEnablementStore(defaults: defaults)
         let runtimes = ProviderCatalog.make(defaults: defaults, claudeCards: assembly.claudeCards,
-            codex: assembly.codex, claudeIdentityKeys: assembly.identityKeysByCard)
-        if let seed = FirstRunSeeder.seedIfNeeded(isFreshInstall: fresh, providers: runtimes, enablement: enablement, onboarding: OnboardingStore(defaults: defaults)) { await seed.value }
-        if let seed = NewProviderSeeder.reconcileIfNeeded(providers: runtimes, enablement: enablement) { await seed.value }
+            codex: assembly.codex, antigravityCards: assembly.antigravityCards, claudeIdentityKeys: assembly.identityKeysByCard)
+        if fresh, let seed = FirstRunSeeder.seedIfNeeded(isFreshInstall: true, providers: runtimes, enablement: enablement, onboarding: OnboardingStore(defaults: defaults)) { await seed.value }
+        if checkNewProviders, let seed = NewProviderSeeder.reconcileIfNeeded(providers: runtimes, enablement: enablement) { await seed.value }
         let registry = SavedAccountProjection.retainingRecords(in: WidgetRegistry.from(runtimes), records: accounts.records)
         let expand: ([String]) -> [String] = { DefaultLayout.expandingAccounts($0, providerIDs: registry.providers.map(\.id)) }
         let layout = LayoutStore(registry: registry, pinLimit: 3, defaults: defaults,
@@ -46,21 +79,46 @@ public final class DesktopBridge {
         var directories = Dictionary(uniqueKeysWithValues: assembly.claudeCards.map { ($0.id, $0.configDirectory.map { [$0] } ?? []) })
         for card in assembly.codexCards { directories[card.id] = card.authHomes }
         if assembly.codexCards.isEmpty { directories["codex"] = assembly.codex.plainAuthHomes }
-        self.loginDirectories = directories
-        self.observedIdentities = assembly.identityKeysByCard
-        self.runtimes = runtimes; self.registry = registry
-        self.accounts = accounts; self.enablement = enablement; self.layout = layout
-        self.notes = SubscriptionNotesStore(defaults: defaults)
         let snapshotCache = Self.makeSnapshotCache(defaults: defaults)
-        self.snapshotCache = snapshotCache
-        self.store = WidgetDataStore(registry: registry, providers: runtimes,
+        let store = WidgetDataStore(registry: registry, providers: runtimes,
             cache: snapshotCache,
             defaults: defaults, isProviderEnabled: { enablement.isEnabled($0) && !accounts.isRemoved($0) },
             providerIdentityKeys: assembly.identityKeysByCard)
-        // An Admin key can be replaced outside the app. Verify the current organization before
-        // painting a persisted API report; the cache already requires a fresh fetch on launch.
-        self.store.snapshots["openai"] = nil
-        self.store.snapshots["anthropic"] = nil
+        return Components(registry: registry, runtimes: runtimes, accounts: accounts, enablement: enablement,
+            layout: layout, snapshotCache: snapshotCache, store: store, observedIdentities: assembly.identityKeysByCard,
+            loginDirectories: directories, notes: SubscriptionNotesStore(defaults: defaults))
+    }
+
+    private func reloadAccounts(refreshAccountID: String?) async {
+        let previousSnapshots = store.snapshots
+        let previousErrors = store.providerErrors
+        let built = await Self.buildComponents(defaults: defaults, fresh: false, checkNewProviders: false)
+        for (key, snap) in previousSnapshots where built.registry.provider(id: key) != nil && built.store.snapshots[key] == nil {
+            built.store.snapshots[key] = snap
+        }
+        for (key, err) in previousErrors where built.registry.provider(id: key) != nil && key != refreshAccountID {
+            built.store.providerErrors[key] = err
+        }
+        self.registry = built.registry; self.runtimes = built.runtimes
+        self.accounts = built.accounts; self.enablement = built.enablement
+        self.layout = built.layout; self.snapshotCache = built.snapshotCache
+        self.store = built.store; self.observedIdentities = built.observedIdentities
+        self.loginDirectories = built.loginDirectories; self.notes = built.notes
+        if let refreshAccountID,
+           !layout.providerOrder.isEmpty,
+           !layout.providerOrder.contains(refreshAccountID),
+           let lastSibling = layout.providerOrder.lastIndex(where: { ProviderAccountID.family(of: $0) == ProviderAccountID.family(of: refreshAccountID) })
+        {
+            layout.providerOrder.insert(refreshAccountID, at: lastSibling + 1)
+            layout.persistProviderOrder()
+        }
+        if let refreshAccountID, built.registry.provider(id: refreshAccountID) != nil {
+            _ = await store.refresh(providerID: refreshAccountID, force: true)
+        }
+        if refreshAccountID != "antigravity", enablement.isEnabled("antigravity"), store.snapshots["antigravity"]?.accountEmail == nil,
+           built.registry.provider(id: "antigravity") != nil {
+            _ = await store.refresh(providerID: "antigravity", force: true)
+        }
     }
 
     /// The snapshot cache for this long-lived helper. The shell's own timer decides *when* to refresh (every
@@ -88,13 +146,52 @@ public final class DesktopBridge {
             guard input.count <= 65536,
                   let request = try JSONSerialization.jsonObject(with: input) as? [String: Any],
                   let method = request["method"] as? String else { throw Failure.invalid }
+            if AntigravityOAuthCoordinator.shared.completedGeneration != seenOAuthGeneration {
+                seenOAuthGeneration = AntigravityOAuthCoordinator.shared.completedGeneration
+                await reloadAccounts(refreshAccountID: AntigravityOAuthCoordinator.shared.lastCompletedAccountID)
+            }
             let id = request["accountId"] as? String ?? ""
             let value = request["value"]
-            if !["state", "refresh", "settings", "notificationPermission", "notify"].contains(method) {
+            if !["state", "refresh", "settings", "notificationPermission", "notify", "oauthStart", "oauthPoll", "oauthCancel"].contains(method) {
                 guard (registry.provider(id: id) != nil || accounts.records.contains { $0.id == id }), !accounts.isRemoved(id) else { throw Failure.invalid }
             }
+            var extraFields: [String: Any] = [:]
             switch method {
             case "state": break
+            case "oauthStart":
+                let targetID = id.isEmpty ? "antigravity" : id
+                guard ProviderAccountID.family(of: targetID) == "antigravity" else { throw Failure.invalid }
+                var expectedGoogleID: String?
+                if !id.isEmpty, let record = accounts.records.first(where: { $0.id == id && $0.family == "antigravity" && !$0.removedTombstone }) {
+                    expectedGoogleID = record.identityKey
+                } else if id.contains("@") {
+                    throw Failure.invalid
+                }
+                let label = (value as? String) ?? ""
+                guard label.count <= 120, !label.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw Failure.invalid }
+                let started = try AntigravityOAuthCoordinator.shared.start(
+                    label: label,
+                    expectedGoogleID: expectedGoogleID,
+                    defaults: defaults
+                )
+                extraFields["authUrl"] = started.authURL
+                extraFields["sessionId"] = started.sessionID
+            case "oauthPoll":
+                guard let sessionID = value as? String, !sessionID.isEmpty, sessionID.count <= 128 else { throw Failure.invalid }
+                switch AntigravityOAuthCoordinator.shared.poll(sessionID: sessionID) {
+                case .pending:
+                    extraFields["oauthStatus"] = "pending"
+                case .completed(let accountID, _):
+                    extraFields["oauthStatus"] = "completed"
+                    extraFields["accountId"] = accountID
+                case .failed(let message):
+                    extraFields["oauthStatus"] = "failed"
+                    extraFields["oauthError"] = message
+                }
+            case "oauthCancel":
+                if let sessionID = value as? String, sessionID.count <= 128 {
+                    AntigravityOAuthCoordinator.shared.cancel(sessionID: sessionID)
+                }
             case "notificationPermission":
                 AppNotifications.shared.registerAsDelegate()
                 let status = await AppNotifications.shared.authorizationStatus()
@@ -125,7 +222,13 @@ public final class DesktopBridge {
                 defaults.set(Array(added), forKey: "tokenplan.desktop.addedAccounts")
                 enablement.setEnabled(enabled, for: id)
             case "remove":
-                if accounts.records.contains(where: { $0.id == id }) { accounts.remove(id) }
+                if let record = accounts.records.first(where: { $0.id == id }) {
+                    if record.family == "antigravity" {
+                        let googleID = record.identityKey
+                        await loadOffMainActor { AntigravitySavedAccountsStore().removeAccount(googleID: googleID) }
+                    }
+                    accounts.remove(id)
+                }
                 enablement.setEnabled(false, for: id)
                 defaults.set((defaults.stringArray(forKey: "tokenplan.desktop.addedAccounts") ?? []).filter { $0 != id }, forKey: "tokenplan.desktop.addedAccounts")
             case "tray":
@@ -196,7 +299,9 @@ public final class DesktopBridge {
                 trayStyle?.save(defaults: defaults)
             default: throw Failure.invalid
             }
-            return try JSONSerialization.data(withJSONObject: ["ok": true, "state": snapshot()])
+            var reply: [String: Any] = ["ok": true, "state": try snapshot()]
+            for (k, v) in extraFields { reply[k] = v }
+            return try JSONSerialization.data(withJSONObject: reply)
         } catch {
             AppLog.warn(.config, "Desktop bridge request failed: \(type(of: error))")
             let code = (error as? Failure) == .pinLimit ? "pin_limit" : (error as? Failure) == .notification ? "notification_failed" : "request_failed"
@@ -262,7 +367,7 @@ public final class DesktopBridge {
             }
             return [
                 "id": id, "family": ProviderAccountID.family(of: id),
-                "name": ProviderAccountID.family(of: id) == "claude" ? "Claude" : ProviderAccountID.family(of: id) == "codex" ? "Codex" : provider.displayName,
+                "name": ProviderAccountID.family(of: id) == "claude" ? "Claude" : ProviderAccountID.family(of: id) == "codex" ? "Codex" : ProviderAccountID.family(of: id) == "antigravity" ? "Antigravity" : provider.displayName,
                 "email": snapshot?.accountEmail ?? store.accountLabel(for: provider) ?? "",
                 "plan": snapshot?.plan ?? "", "enabled": enablement.isEnabled(id),
                 "tray": layout.isMenuBarAccountVisible(id) && layout.isMenuBarServiceVisible(id),
@@ -271,7 +376,7 @@ public final class DesktopBridge {
                 "loginDirectories": loginDirectories[id] ?? [],
                 "connection": observedIdentities[id] == nil ? "unchecked" : "available",
                 "note": notes.note(for: id), "metrics": metrics, "history": history,
-                "historyScope": "account", "historyPartial": !(snapshot?.usageHistory?.unknownModelsByDay.isEmpty ?? true),
+                "historyScope": ProviderAccountID.family(of: id) == "antigravity" ? "device" : "account", "historyPartial": !(snapshot?.usageHistory?.unknownModelsByDay.isEmpty ?? true),
                 "error": store.errorMessage(for: id) ?? "", "warning": store.warningMessage(for: id) ?? "",
                 "fetchedAt": snapshot.map { OpenUsageISO8601.string(from: $0.refreshedAt) } ?? ""
             ]

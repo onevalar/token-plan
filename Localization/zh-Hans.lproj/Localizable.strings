@@ -102,6 +102,7 @@
 "Actual samples only; gaps and resets are not connected." = "仅显示实际采样；缺口与重置之间不连线。";
 "Add" = "添加";
 "Add Account" = "添加账号";
+"Add Google Account in Browser" = "在浏览器中登录新 Google 账号";
 "Add Note" = "添加备注";
 "Add Service" = "添加服务";
 "Add Service Login" = "添加服务登录";
@@ -224,6 +225,7 @@
 "Choose which accounts appear in your overview and refresh automatically." = "选择在概览中显示并自动刷新的账户。";
 "Choose which accounts appear on Home. Hidden accounts stay in this list." = "选择在首页显示的账号。关闭显示后，账号仍保留在这里。";
 "Choose which accounts appear on Home. The same order is used in the menu bar." = "选择要在首页显示的账号。菜单栏也按这里的顺序排列。";
+"Choose your Google account in the browser window that opened and grant access." = "请在已打开的浏览器窗口中选择要监控的 Google 账号并完成授权。";
 "Claude Code logs on this device. Includes logs from different sign-ins, not the current account's complete usage." = "统计本机 Claude Code 日志，包含不同登录留下的记录，并非当前账户的全部用量。";
 "Claude Desktop login couldn't be read. Open Claude Desktop, then try again." = "无法读取 Claude Desktop 的登录信息。请打开 Claude Desktop 后重试。";
 "Claude Desktop login found. Refresh once and choose Always Allow to connect it." = "发现 Claude Desktop 登录信息。刷新一次并选择“始终允许”即可连接。";
@@ -279,6 +281,7 @@
 "Copilot usage response invalid. Try again later." = "Copilot 用量响应无效，请稍后重试。";
 "Copy Log Path" = "复制日志路径";
 "Copy Login Command" = "复制登录命令";
+"Copy Sign-In Link" = "复制登录链接";
 "Cost" = "费用";
 "Cost Estimates" = "费用估算";
 "Cost Not Recorded" = "费用未记录";
@@ -291,6 +294,7 @@
 "Could not apply this change. Refresh and try again." = "无法应用此更改，请刷新后重试。";
 "Could not check for updates. Try again later." = "无法检查更新，请稍后重试。";
 "Could not check or install the update. Try again later." = "无法检查或安装更新，请稍后重试。";
+"Could not complete sign-in. Try again." = "未能完成登录，请重试。";
 "Could not complete this step. Check the directory or login and try again." = "操作未完成，请检查目录或登录状态后重试。";
 "Could not install the update. Try again later." = "无法安装更新，请稍后重试。";
 "Could not load display settings." = "无法读取显示设置。";
@@ -299,9 +303,14 @@
 "Could not load the Home usage style. Choose a style to save it again." = "无法读取主页用量样式，请重新选择样式以保存。";
 "Could not load the personal cost reference. Set it again to save." = "无法读取个人费用参考值，请重新设置以保存。";
 "Could not open a terminal. Copy this command and run it in your terminal." = "无法打开终端，请复制此命令到终端运行。";
+"Could not open the browser. Copy the sign-in link instead." = "无法打开浏览器，请改用“复制登录链接”。";
+"Could not reach Google to finish signing in. Check your network and try again." = "无法连接 Google 完成登录，请检查网络或代理设置后重试。";
 "Could not refresh accounts. Check their status." = "账号刷新失败，请查看账号状态。";
 "Could not save quota samples." = "无法保存额度采样。";
+"Could not save the new Google account locally. Check disk permissions and try again." = "无法在本地保存新的 Google 账号，请检查磁盘权限后重试。";
 "Could not save. Try again." = "保存失败，请重试。";
+"Could not start Google sign-in. Try again." = "无法启动 Google 登录流程，请重试。";
+"Could not verify the browser sign-in callback. Try again." = "无法验证浏览器登录回调，请重试。";
 "Couldn't %@ the terminal helper: %@" = "无法%1$@终端助手：%2$@";
 "Couldn't copy the log path to the clipboard." = "无法将日志路径复制到剪贴板。";
 "Couldn't reach %@. Check your connection." = "无法连接 %@，请检查网络。";
@@ -504,6 +513,11 @@
 "GitHub token invalid or expired. Re-authenticate (gh auth login) and try again." = "GitHub 令牌无效或已过期。请重新认证（gh auth login）后重试。";
 "Global Shortcut" = "全局快捷键";
 "Global shortcuts are unavailable in this desktop session." = "当前桌面环境不支持全局快捷键。";
+"Google Account Connected" = "Google 账号已连接";
+"Google authorization expired before completion. Sign in again." = "Google 授权在完成前已过期，请重新登录。";
+"Google did not return a refresh credential. Sign in again and grant offline access." = "Google 未返回长期授权凭证，请重新登录并允许离线访问权限。";
+"Google sign-in expired for this Antigravity account. Sign in again to refresh." = "此 Antigravity 账号的 Google 登录已过期，请重新登录以刷新。";
+"Google sign-in was canceled in the browser." = "已在浏览器中取消 Google 登录。";
 "Got It" = "知道了";
 "Granted" = "赠金";
 "Green" = "绿色";
@@ -636,6 +650,7 @@
 "Mini Instruments" = "迷你仪表";
 "Minutes" = "分钟";
 "Missing" = "缺失";
+"Missing Authorization Code" = "缺少授权码";
 "Missing days stay blank. Without recent records, only selected values appear. Device history appears once per provider. An asterisk marks partial or invalid history." = "缺少记录的日期留空；没有近期记录时仅显示读数。设备级历史每个服务商只显示一次；星号表示记录不完整或含无效数据。";
 "Model Breakdown" = "模型明细";
 "Model Details" = "模型详情";
@@ -920,6 +935,7 @@
 "Remove?" = "确认移除？";
 "Removed from menu bar" = "已从菜单栏移除";
 "Removing…" = "正在移除…";
+"Reopen Browser" = "重新打开浏览器";
 "Reopen Terminal" = "重新打开终端";
 "Reorder" = "排序";
 "Replace Key" = "更换密钥";
@@ -1034,12 +1050,21 @@
 "Side-by-Side Columns" = "并排竖柱";
 "Sign In Again" = "重新登录";
 "Sign In to Another Account" = "登录新账号";
+"Sign In with Google in Browser" = "在浏览器中重新登录 Google 账号";
 "Sign in to GitHub Copilot in your editor, or run gh auth login, and try again." = "请在编辑器中登录 GitHub Copilot，或运行 gh auth login 后重试。";
 "Sign in to the provider's app or CLI, then restart TokenPlan to detect it. API keys can be entered in the service's settings." = "先在服务应用或命令行工具中登录，再重启 TokenPlan 检测。API 密钥可在对应服务的设置中填写。";
+"Sign in to this Google account in your browser to restore quota updates." = "请在浏览器中重新登录此 Google 账号，以恢复额度更新。";
 "Sign in with Antigravity, then refresh." = "请在 Antigravity 中登录后刷新。";
 "Sign in with Claude Code, then refresh." = "请先在 Claude Code 中登录，再刷新。";
+"Sign in with a Google account in your browser to track it alongside your current login. Your active Antigravity session stays unchanged." = "在浏览器中登录另一个 Google 账号即可并排监控用量，不会影响你当前正在使用的 Antigravity 登录状态。";
 "Sign in with the Codex CLI, then refresh." = "请先在 Codex CLI 中登录，再刷新。";
 "Sign in with the Cursor desktop app, then refresh." = "请先在 Cursor 桌面应用中登录，再刷新。";
+"Sign-In Canceled" = "登录已取消";
+"Sign-In Could Not Be Verified" = "无法验证登录请求";
+"Sign-in session expired. Start sign-in again." = "登录会话已过期，请重新发起登录。";
+"Sign-in was canceled or timed out." = "登录已取消或超时。";
+"Signed in to a different Google account. Choose the matching Google account and try again." = "登录了另一个 Google 账号，请选择对应的 Google 账号后重试。";
+"Signed in, but could not verify the Google account address. Try again." = "已登录，但无法读取 Google 账号邮箱，请重试。";
 "Simple Totals" = "简明汇总";
 "Single Ring" = "单环";
 "Single Ring Ticks" = "单环刻度";
@@ -1276,6 +1301,7 @@
 "Visible appears in the overview; Details appears only here; Hidden removes the metric. Drag the handle to reorder." = "“显示”放在首页，“详情”仅在详情页显示，“隐藏”则不显示。拖动左侧手柄可排序。";
 "Vouchers" = "代金券";
 "Waffle Share" = "百格占比";
+"Waiting for browser authorization… This page updates automatically once finished." = "正在等待浏览器授权完成……授权成功后本页会自动跳转。";
 "Waiting for the first update…" = "等待首次更新…";
 "Warning" = "警告";
 "Waterfall from previous to current total. Arrow keys browse sources; Enter or Space opens details." = "从上期到本期总值的瀑布图。用方向键浏览来源；按 Enter 或空格键查看详情。";
@@ -1299,6 +1325,7 @@
 "Your Cursor session has expired. Sign in with Cursor again." = "Cursor 登录已失效，请在 Cursor 中重新登录。";
 "Your Recorded Usage Over %@ Days" = "你在 %@ 天内记录的用量";
 "Your account limits, together in one place." = "在一处查看各个账户的额度。";
+"Your browser did not open automatically. Copy the sign-in link below and open it in your browser." = "未能自动打开浏览器，请复制下方的登录链接并在你的浏览器中打开。";
 "Your session has expired. Sign in with the CLI again." = "登录已失效，请在 CLI 中重新登录。";
 "Your usage doesn't need a reset yet" = "你的用量还不需要重置";
 "Z.ai API key invalid. Check your key at z.ai/manage-apikey/apikey-list." = "Z.ai 的 API 密钥无效。请到 z.ai/manage-apikey/apikey-list 检查你的密钥。";

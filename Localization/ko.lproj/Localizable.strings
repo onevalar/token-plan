@@ -102,6 +102,7 @@
 "Actual samples only; gaps and resets are not connected." = "실제 관측만 표시하며 누락과 초기화 구간은 연결하지 않습니다.";
 "Add" = "추가";
 "Add Account" = "계정 추가";
+"Add Google Account in Browser" = "브라우저에서 Google 계정 추가";
 "Add Note" = "메모 추가";
 "Add Service" = "서비스 추가";
 "Add Service Login" = "서비스 로그인 추가";
@@ -224,6 +225,7 @@
 "Choose which accounts appear in your overview and refresh automatically." = "개요에 표시하고 자동으로 새로고침할 계정을 선택하세요.";
 "Choose which accounts appear on Home. Hidden accounts stay in this list." = "홈에 표시할 계정을 선택하세요. 숨긴 계정도 이 목록에 남습니다.";
 "Choose which accounts appear on Home. The same order is used in the menu bar." = "홈에 표시할 계정을 선택하세요. 메뉴 막대도 이 순서를 따릅니다.";
+"Choose your Google account in the browser window that opened and grant access." = "열린 브라우저 창에서 Google 계정을 선택하고 권한을 허용하세요.";
 "Claude Code logs on this device. Includes logs from different sign-ins, not the current account's complete usage." = "이 기기의 Claude Code 로그를 집계합니다. 다른 로그인 때의 기록도 포함되며 현재 계정의 전체 사용량은 아닙니다.";
 "Claude Desktop login couldn't be read. Open Claude Desktop, then try again." = "Claude Desktop 로그인 정보를 읽을 수 없습니다. Claude Desktop을 연 뒤 다시 시도하세요.";
 "Claude Desktop login found. Refresh once and choose Always Allow to connect it." = "Claude Desktop 로그인을 찾았습니다. 한 번 새로고침하고 '항상 허용'을 선택하면 연결됩니다.";
@@ -279,6 +281,7 @@
 "Copilot usage response invalid. Try again later." = "Copilot 사용량 응답이 올바르지 않습니다. 나중에 다시 시도하세요.";
 "Copy Log Path" = "로그 경로 복사";
 "Copy Login Command" = "로그인 명령 복사";
+"Copy Sign-In Link" = "로그인 링크 복사";
 "Cost" = "비용";
 "Cost Estimates" = "비용 추정";
 "Cost Not Recorded" = "비용 기록 없음";
@@ -291,6 +294,7 @@
 "Could not apply this change. Refresh and try again." = "변경하지 못했습니다. 새로 고침 후 다시 시도하세요.";
 "Could not check for updates. Try again later." = "업데이트를 확인할 수 없습니다. 나중에 다시 시도하세요.";
 "Could not check or install the update. Try again later." = "업데이트를 확인하거나 설치하지 못했습니다. 나중에 다시 시도하세요.";
+"Could not complete sign-in. Try again." = "로그인을 완료할 수 없습니다. 다시 시도하세요.";
 "Could not complete this step. Check the directory or login and try again." = "완료하지 못했습니다. 폴더 또는 로그인 상태를 확인하고 다시 시도하세요.";
 "Could not install the update. Try again later." = "업데이트를 설치할 수 없습니다. 나중에 다시 시도하세요.";
 "Could not load display settings." = "표시 설정을 불러올 수 없습니다.";
@@ -299,9 +303,14 @@
 "Could not load the Home usage style. Choose a style to save it again." = "홈 사용량 스타일을 불러오지 못했습니다. 스타일을 다시 선택하여 저장하세요.";
 "Could not load the personal cost reference. Set it again to save." = "개인 비용 기준값을 불러오지 못했습니다. 다시 설정하여 저장하세요.";
 "Could not open a terminal. Copy this command and run it in your terminal." = "터미널을 열 수 없습니다. 이 명령을 복사해 터미널에서 실행하세요.";
+"Could not open the browser. Copy the sign-in link instead." = "브라우저를 열 수 없습니다. 대신 로그인 링크를 복사하세요.";
+"Could not reach Google to finish signing in. Check your network and try again." = "Google에 연결해 로그인을 완료할 수 없습니다. 네트워크를 확인한 뒤 다시 시도하세요.";
 "Could not refresh accounts. Check their status." = "계정을 새로 고치지 못했습니다. 계정 상태를 확인하세요.";
 "Could not save quota samples." = "한도 관측을 저장할 수 없습니다.";
+"Could not save the new Google account locally. Check disk permissions and try again." = "새 Google 계정을 로컬에 저장할 수 없습니다. 디스크 권한을 확인하고 다시 시도하세요.";
 "Could not save. Try again." = "저장하지 못했습니다. 다시 시도하세요.";
+"Could not start Google sign-in. Try again." = "Google 로그인을 시작할 수 없습니다. 다시 시도하세요.";
+"Could not verify the browser sign-in callback. Try again." = "브라우저 로그인 응답을 확인할 수 없습니다. 다시 시도하세요.";
 "Couldn't %@ the terminal helper: %@" = "터미널 도우미를 %1$@하지 못했습니다: %2$@";
 "Couldn't copy the log path to the clipboard." = "로그 경로를 클립보드에 복사하지 못했습니다.";
 "Couldn't reach %@. Check your connection." = "%@에 연결할 수 없습니다. 연결을 확인하세요.";
@@ -504,6 +513,11 @@
 "GitHub token invalid or expired. Re-authenticate (gh auth login) and try again." = "GitHub 토큰이 올바르지 않거나 만료되었습니다. 다시 인증(gh auth login)한 뒤 시도하세요.";
 "Global Shortcut" = "전역 단축키";
 "Global shortcuts are unavailable in this desktop session." = "현재 데스크톱 환경에서 전역 단축키를 사용할 수 없습니다.";
+"Google Account Connected" = "Google 계정이 연결되었습니다";
+"Google authorization expired before completion. Sign in again." = "완료되기 전에 Google 인증이 만료되었습니다. 다시 로그인하세요.";
+"Google did not return a refresh credential. Sign in again and grant offline access." = "Google에서 갱신 토큰을 반환하지 않았습니다. 다시 로그인해 권한을 허용하세요.";
+"Google sign-in expired for this Antigravity account. Sign in again to refresh." = "이 Antigravity 계정의 Google 로그인이 만료되었습니다. 다시 로그인해 새로고침하세요.";
+"Google sign-in was canceled in the browser." = "브라우저에서 Google 로그인이 취소되었습니다.";
 "Got It" = "확인";
 "Granted" = "지급됨";
 "Green" = "초록";
@@ -636,6 +650,7 @@
 "Mini Instruments" = "미니 계기판";
 "Minutes" = "분";
 "Missing" = "기록 없음";
+"Missing Authorization Code" = "인증 코드가 없습니다";
 "Missing days stay blank. Without recent records, only selected values appear. Device history appears once per provider. An asterisk marks partial or invalid history." = "기록이 없는 날은 비워 두고, 최근 기록이 없으면 수치만 표시합니다. 기기 기록은 제공업체별로 한 번만 표시하며, 불완전하거나 유효하지 않은 기록에는 별표가 붙습니다.";
 "Model Breakdown" = "모델별 내역";
 "Model Details" = "모델 상세 정보";
@@ -920,6 +935,7 @@
 "Remove?" = "제거할까요?";
 "Removed from menu bar" = "메뉴 막대에서 제거됨";
 "Removing…" = "제거 중…";
+"Reopen Browser" = "브라우저 다시 열기";
 "Reopen Terminal" = "터미널 다시 열기";
 "Reorder" = "순서 변경";
 "Replace Key" = "키 변경";
@@ -1034,12 +1050,21 @@
 "Side-by-Side Columns" = "나란한 막대";
 "Sign In Again" = "다시 로그인";
 "Sign In to Another Account" = "새 계정 로그인";
+"Sign In with Google in Browser" = "브라우저에서 Google로 로그인";
 "Sign in to GitHub Copilot in your editor, or run gh auth login, and try again." = "편집기에서 GitHub Copilot에 로그인하거나 gh auth login을 실행한 뒤 다시 시도하세요.";
 "Sign in to the provider's app or CLI, then restart TokenPlan to detect it. API keys can be entered in the service's settings." = "서비스 앱이나 CLI에서 로그인한 후 TokenPlan을 다시 시작해 감지하세요. API 키는 해당 서비스 설정에 입력할 수 있습니다.";
+"Sign in to this Google account in your browser to restore quota updates." = "할당량 업데이트를 복구하려면 브라우저에서 이 Google 계정으로 로그인하세요.";
 "Sign in with Antigravity, then refresh." = "Antigravity에 로그인한 후 새로 고침하세요.";
 "Sign in with Claude Code, then refresh." = "Claude Code에 로그인한 후 새로고침하세요.";
+"Sign in with a Google account in your browser to track it alongside your current login. Your active Antigravity session stays unchanged." = "브라우저에서 다른 Google 계정으로 로그인하면 현재 Antigravity 세션을 유지한 채 나란히 사용량을 추적할 수 있습니다.";
 "Sign in with the Codex CLI, then refresh." = "Codex CLI에 로그인한 후 새로고침하세요.";
 "Sign in with the Cursor desktop app, then refresh." = "Cursor 데스크톱 앱에 로그인한 후 새로고침하세요.";
+"Sign-In Canceled" = "로그인이 취소되었습니다";
+"Sign-In Could Not Be Verified" = "로그인을 확인할 수 없습니다";
+"Sign-in session expired. Start sign-in again." = "로그인 세션이 만료되었습니다. 다시 시작하세요.";
+"Sign-in was canceled or timed out." = "로그인이 취소되었거나 시간이 초과되었습니다.";
+"Signed in to a different Google account. Choose the matching Google account and try again." = "다른 Google 계정으로 로그인했습니다. 일치하는 Google 계정을 선택해 다시 시도하세요.";
+"Signed in, but could not verify the Google account address. Try again." = "로그인했지만 Google 계정 이메일을 확인할 수 없습니다. 다시 시도하세요.";
 "Simple Totals" = "간단 합계";
 "Single Ring" = "단일 링";
 "Single Ring Ticks" = "단일 링 눈금";
@@ -1276,6 +1301,7 @@
 "Visible appears in the overview; Details appears only here; Hidden removes the metric. Drag the handle to reorder." = "표시는 개요에, 상세는 이 페이지에만 표시하며 숨김은 표시하지 않습니다. 왼쪽 핸들로 순서를 바꾸세요.";
 "Vouchers" = "바우처";
 "Waffle Share" = "와플 비율";
+"Waiting for browser authorization… This page updates automatically once finished." = "브라우저 인증을 기다리는 중… 완료되면 이 화면이 자동으로 업데이트됩니다.";
 "Waiting for the first update…" = "첫 업데이트 대기 중…";
 "Warning" = "경고";
 "Waterfall from previous to current total. Arrow keys browse sources; Enter or Space opens details." = "이전 합계에서 현재 합계로 이어지는 폭포 차트. 방향키로 소스를 탐색하고 Enter 또는 스페이스 키로 상세 정보를 엽니다.";
@@ -1299,6 +1325,7 @@
 "Your Cursor session has expired. Sign in with Cursor again." = "Cursor 세션이 만료되었습니다. Cursor에서 다시 로그인하세요.";
 "Your Recorded Usage Over %@ Days" = "%@일간 기록된 사용량";
 "Your account limits, together in one place." = "모든 계정의 한도를 한곳에서 확인하세요.";
+"Your browser did not open automatically. Copy the sign-in link below and open it in your browser." = "브라우저가 자동으로 열리지 않았습니다. 아래 로그인 링크를 복사해 브라우저에서 여세요.";
 "Your session has expired. Sign in with the CLI again." = "세션이 만료되었습니다. CLI에서 다시 로그인하세요.";
 "Your usage doesn't need a reset yet" = "사용량은 아직 초기화할 필요가 없습니다";
 "Z.ai API key invalid. Check your key at z.ai/manage-apikey/apikey-list." = "Z.ai API 키가 올바르지 않습니다. z.ai/manage-apikey/apikey-list에서 키를 확인하세요.";

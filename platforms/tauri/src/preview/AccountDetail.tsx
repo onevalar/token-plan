@@ -2,6 +2,7 @@ import {providerTheme} from '../providerTheme';
 import {connectionAction} from '../connection';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {AccountOnboarding} from './AccountOnboarding';
+import {AntigravityOnboarding} from './AntigravityOnboarding';
 import {ChevronRight} from 'lucide-react';
 import {Button} from '../components/arc/button/button';
 import {metricName} from '../Metrics';
@@ -33,6 +34,7 @@ export function AccountDetail({account,usageStylePreference,onSetupChange,focusM
  return <div ref={root} className="account-detail" data-provider={account.family} style={providerTheme(account.family)}>
   {(account.email||account.plan)&&<div className="detail-identity">{account.email&&<span>{account.email}</span>}{account.plan&&<span className="plan-tag">{account.plan}</span>}</div>}
   {!editing&&['inspect','login'].includes(connectionAction(account))&&['claude','codex'].includes(account.family)&&<AccountOnboarding onSetupChange={onSetupChange} send={send} busy={busy} language={language} family={account.family} loginDirectories={account.loginDirectories} targetId={account.id}/>}
+  {!editing&&['inspect','login'].includes(connectionAction(account))&&account.family==='antigravity'&&<AntigravityOnboarding send={send} busy={busy} language={language} targetId={account.id}/>}
   {editing?<HomeMetricEditor usageStylePreference={usageStylePreference} account={account} send={send} t={t} busy={busy} language={language}/>:<div>
    {account.error&&<div className="notice-block detail-notice"><p role="status" className="inline-error">{tr(account.error)}</p>{nextStep&&<Button size="sm" variant="secondary" className="notice-action" disabled={busy} onClick={nextStep.run}>{tr(nextStep.label)}</Button>}</div>}{!account.error&&account.warning&&<p role="status" className="group-description">{tr(account.warning)}</p>}
    {quota.length>0&&<section className="detail-group"><h2>{tr('Current Quota')}</h2><HomeMetrics metrics={quotaDisplay} style={usageStyle} sources={modelShares(account.history)} now={now} missing={missing} language={language} remaining={remaining}/>{quota.filter(m=>m.expiries.length>0).map(m=><details className="expiry-details" key={m.id}><summary>{metricName(m,language)} · {t.expires} · {m.expiries.length}</summary><ul>{m.expiries.map((date,i)=><li key={i}>{new Date(date).toLocaleString(language,{dateStyle:'medium',timeStyle:'short'})}</li>)}</ul></details>)}</section>}

@@ -4,8 +4,21 @@ public sealed partial class ProviderService
     string? accountIdentityHint;
     public Func<ProviderResult, bool> IsAccountRemoved { get; set; } = _ => false;
     readonly System.Collections.Concurrent.ConcurrentDictionary<string, ProviderService> accountServices = new();
-    public async Task<IReadOnlyList<ProviderResult>> RefreshAdditionalAccounts(string family, CancellationToken cancellation)
+    public async Task<IReadOnlyList<ProviderResult>> RefreshAdditionalAccounts(string family, CancellationToken cancellation, string? primaryAntigravityIdentity = null)
     {
+        if (family == "antigravity")
+        {
+            var saved = AntigravityAccounts.LoadAll();
+            var extras = new List<ProviderResult>();
+            foreach (var account in saved)
+            {
+                if (account.GoogleId == primaryAntigravityIdentity) continue;
+                var refreshed = await RefreshSavedAntigravityAccount(account, primarySlot: false, cancellation);
+                if (IsAccountRemoved(refreshed)) continue;
+                extras.Add(refreshed with { Name = "Antigravity · " + account.Email });
+            }
+            return extras;
+        }
         if (family is not ("claude" or "codex")) return Array.Empty<ProviderResult>();
         var home = userHome;
         var sources = AccountHomes.Discover(family, home, family == "claude" ? claudeHome : codexHome);

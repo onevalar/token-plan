@@ -22,14 +22,17 @@ public sealed partial class ProviderService : IDisposable
     readonly string cursorDatabase;
     readonly Action<string, string> log;
     readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> cooldowns = new();
-    public ProviderService(string codexHome, string claudeHome, HttpMessageHandler? handler = null, Action<string, string>? log = null, TimeSpan? requestTimeout = null, string? cursorDatabase = null, APIKeyStore? keys = null, string? userHome = null, Func<string, string, CancellationToken, Task<string?>>? credentialReader = null, string? alternateAuthFile = null, bool encodedAuth = false, Func<CancellationToken, IReadOnlyList<AntigravityEndpoint>>? antigravityDiscovery = null, bool allowAuthRefresh = true)
+    public AntigravityAccountsStore AntigravityAccounts { get; }
+    public ProviderService(string codexHome, string claudeHome, HttpMessageHandler? handler = null, Action<string, string>? log = null, TimeSpan? requestTimeout = null, string? cursorDatabase = null, APIKeyStore? keys = null, string? userHome = null, Func<string, string, CancellationToken, Task<string?>>? credentialReader = null, string? alternateAuthFile = null, bool encodedAuth = false, Func<CancellationToken, IReadOnlyList<AntigravityEndpoint>>? antigravityDiscovery = null, bool allowAuthRefresh = true, AntigravityAccountsStore? antigravityAccounts = null)
     {
         Keys = keys ?? new();
         this.allowAuthRefresh = allowAuthRefresh;
         accountHandler = handler;
         this.antigravityDiscovery = antigravityDiscovery ?? (handler == null ? AntigravityLocalService.Discover : _ => []);
         this.alternateAuthFile = alternateAuthFile; this.encodedAuth = encodedAuth;
-        this.userHome = userHome ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var defaultProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        this.userHome = userHome ?? defaultProfile;
+        AntigravityAccounts = antigravityAccounts ?? (userHome != null && userHome != defaultProfile ? new(Path.Combine(this.userHome, ".tokenplan-credentials")) : new());
         this.credentialReader = credentialReader ?? SystemCredentialStore.Read;
         this.codexHome = codexHome;
         this.claudeHome = claudeHome.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? claudeHome;

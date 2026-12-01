@@ -17,11 +17,15 @@ public sealed partial class DesktopSession
     {
         lock (persistenceLock)
         {
-            if (fresh.Id is not ("claude" or "codex")) {
+            if (fresh.Id is not ("claude" or "codex" or "antigravity")) {
                 InitializePins(fresh);
                 return results[fresh.SettingsKey] = fresh.PreserveLastSuccess(results.GetValueOrDefault(fresh.SettingsKey));
             }
             if (string.IsNullOrEmpty(fresh.AccountIdentity)) {
+                if (fresh.Id == "antigravity") {
+                    InitializePins(fresh);
+                    return results[fresh.SettingsKey] = fresh.PreserveLastSuccess(results.GetValueOrDefault(fresh.SettingsKey));
+                }
                 if (results.TryGetValue(fresh.SettingsKey, out var saved) && saved.AccountIdentity != null) {
                     results[saved.SettingsKey] = saved with { Snapshot = null, ErrorKey = fresh.ErrorKey ?? "Account kept. Its login could not be identified. Check the configuration directory and access permissions, then detect again." };
                 } else results[fresh.SettingsKey] = fresh;

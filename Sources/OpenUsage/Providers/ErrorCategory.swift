@@ -276,7 +276,7 @@ extension AntigravityError: CategorizedError {
         case .notSignedIn: .notLoggedIn
         case .credentialStoreUnreadable: .credentialAccess
         case .invalidCredentialData: .authInvalid
-        case .authExpired: .authExpired
+        case .authExpired, .accountAuthExpired: .authExpired
         case .unavailable: .network
         }
     }

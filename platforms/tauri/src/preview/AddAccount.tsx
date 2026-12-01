@@ -8,6 +8,7 @@ import type {Account,DesktopState,Send} from '../desktop';
 import type {Copy} from '../copy';
 import {useChange} from './shared';
 import {AccountOnboarding} from './AccountOnboarding';
+import {AntigravityOnboarding} from './AntigravityOnboarding';
 import type {AccountSetup} from './useAccountSetups';
 
 /** Pick a service first, then use only the connection options that service supports. */
@@ -40,6 +41,7 @@ export function AddAccount({state,send,t,busy,language,open,complete,setup,onSet
    {['claude','codex'].includes(selected.family)&&<AccountOnboarding key={selected.family} setup={setup?.provider===selected.family?setup:undefined} onSetupChange={onSetupChange} family={selected.family} send={send} busy={disabled} language={language} onConnected={accounts=>{
     const added=accounts[0];if(added)complete(label(added));
    }}/>}
+   {selected.family==='antigravity'&&<AntigravityOnboarding send={send} busy={disabled} language={language} onConnected={added=>complete(label(added))}/>}
   </>}
  </div>;
 }

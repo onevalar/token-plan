@@ -31,6 +31,12 @@ TokenPlan never asks for a token — it reads what Antigravity already has:
 
 If neither is available you'll see *Start Antigravity or run `agy` and try again.*
 
+## Multiple Google accounts
+
+To monitor a second or third Google subscription alongside your current Antigravity login, open **Subscription Management → Add Account → Antigravity** and choose **Add Google Account in Browser**. TokenPlan opens Google's account chooser in your browser and stores that account's OAuth refresh token in TokenPlan's own local credential store without changing or signing out of your active Antigravity IDE or `agy` session.
+
+When multiple Antigravity accounts are configured, each account gets its own quota meters, plan badge, and email label, queried directly per account through Cloud Code so switching accounts inside Antigravity never mixes or disconnects your saved cards. Local conversation token history remains device-wide and is counted once in Usage Statistics.
+
 ## Spend and usage history
 
 TokenPlan reads generation token counts, including the fixed system prompt, from every `~/.gemini/antigravity*/conversations` store (the `agy` CLI, the Antigravity IDE, the Antigravity 2.0 app, and ACP sessions) and estimates their API-equivalent cost using the shared [model pricing](../pricing.md). Today, Yesterday, and Last 30 Days contribute to **… → Usage History** alongside the other providers; Antigravity's own history appears in subscription details. These are estimates, not charges from your Antigravity subscription, and conversation data never leaves your Mac. Previously scanned conversations are reused on refresh, so only new generation records need to be read.

@@ -243,12 +243,14 @@ The tray panel sizes itself to the active page, up to 680 logical pixels and the
 screen height. Short dashboards shrink; longer pages scroll. Linux's ordinary window
 fallback (when no tray host is available) remains user-resizable.
 
-Saved Claude/Codex accounts remain listed when their login disappears or expires. A
+Saved Claude/Codex/Antigravity accounts remain listed when their login disappears or expires. A
 missing login shows a reconnect message instead of another account's quota. Disabling
 an account and explicitly removing it remain separate actions. Account identity, rather
 than the current default login directory, determines which saved account is refreshed.
 
-In **Subscription Management → Add Account**, choose Claude or Codex and optionally enter a note.
+In **Subscription Management → Add Account**, choose Claude or Codex and optionally enter a note,
+or choose Antigravity to sign in to an additional Google account directly in the browser without
+modifying the active Antigravity IDE/`agy` login.
 Creating a record reserves a separate `.claude-accountN` or `.codex-accountN` directory and opens
 the official CLI there. Existing folders are skipped and the default CLI login is untouched.
 The CLI must already be installed; when a terminal cannot be opened, copy the command instead.
