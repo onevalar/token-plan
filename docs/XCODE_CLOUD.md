@@ -20,3 +20,15 @@ status and automatic notification before reporting availability. The groups are
 
 After changing the scheme or file layout, regenerate and commit the project
 with `xcodegen generate --spec platforms/macos-store/project.yml`.
+
+## 2.3.6 (6), December 1, 2026
+
+- Xcode Cloud run `9cc278f0-0c85-4b35-ab61-e3d3288ec725` built
+  `4bf15ef053061a290381935356b4f55537a43d45`. The four Antigravity tests, five
+  Store tests and Release Archive passed. Apple processed the build as valid.
+- App Store Connect build `dd80a6c2-f3ea-47eb-8c20-033307d03112` has Chinese and
+  English What to Test notes. The existing reviewer contact is on file.
+- This build was assigned to both existing groups through the ASC CLI after
+  the cloud archive. The internal group is testing and the external group is
+  waiting for Beta App Review. Automatic notification is enabled for this build.
+  Workflow-level group assignment has yet to be configured.
