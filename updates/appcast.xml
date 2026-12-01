@@ -1,7 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
-        <item><title>TokenPlan 2.3.5</title><sparkle:version>1792997652</sparkle:version><sparkle:shortVersionString>2.3.5</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.5
+        <item><title>TokenPlan 2.3.6</title><sparkle:version>1796106261</sparkle:version><sparkle:shortVersionString>2.3.6</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.6
+
+- Antigravity 支持通过浏览器添加多个 Google 账号，并分别查看用量。
+- 新增 OpenAI API 和 Anthropic API 的组织用量统计，优化首页用量样式与统计图表。
+- 改善面板透明度、可读性和导航，纳入 Ubuntu 的系统代理、托盘和窗口隐藏修复。
+
+macOS、Windows 和 Linux AppImage 用户可在软件内检查更新。Ubuntu DEB 用户请下载安装新版 DEB。
+&lt;/pre&gt;</description><enclosure url="https://github.com/onevalar/token-plan/releases/download/v2.3.6/TokenPlan_2.3.6_universal.dmg" length="31357802" type="application/octet-stream" sparkle:edSignature="mW4MZQR8h5gu3HsGVLB4+DkhgmbYhD0aB6Wbph6hmsdvsl9nbJFkjTgNc2Slw4wVP8+d3gG/TWq4Qi4SZXiiBA==" /></item><item><title>TokenPlan 2.3.5</title><sparkle:version>1792997652</sparkle:version><sparkle:shortVersionString>2.3.5</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.5
 
 - 用量样式「横条」新增「底纹横条」：已用部分为实心色，未用部分为底纹，交界处底纹逐渐变密、融入实心色。
 - 底纹横条提供三种版式：全幅卡片、半幅横条、横条；底纹类别可选像素点阵、竖线、圆点网点、斜线、纯色或每项不同；底纹颜色可跟随服务商颜色，或选择蓝、绿、橙、紫。
