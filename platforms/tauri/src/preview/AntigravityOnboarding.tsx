@@ -23,7 +23,6 @@ export function AntigravityOnboarding({send,busy,language,targetId,onConnected}:
   return ()=>{
    alive.current=false;
    stopTimer();
-   if(activeSession.current)void invoke('antigravity_oauth_cancel',{sessionId:activeSession.current}).catch(()=>{});
   };
  },[]);
 
