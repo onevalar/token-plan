@@ -16,8 +16,13 @@ on:
         description: 'Already approved version for a main-branch verification build'
         type: string
         default: '1.0.1'
+      packages_run_id:
+        description: 'Reuse signed packages from a stable release run for this tag'
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: tokenplan-public-release
   cancel-in-progress: false
@@ -40,7 +45,12 @@ jobs:
           REQUESTED_TAG: ${{ inputs.tag || github.ref_name }}
           VERIFY_ONLY: ${{ inputs.verify_only }}
           VERIFY_VERSION: ${{ inputs.verification_version }}
+          PACKAGES_RUN_ID: ${{ inputs.packages_run_id }}
         run: |
+          if [[ -n "$PACKAGES_RUN_ID" && "$VERIFY_ONLY" == 'true' ]]; then
+            echo 'Package reuse requires a stable release'
+            exit 1
+          fi
           if [[ "$VERIFY_ONLY" == 'true' && "$REQUESTED_TAG" == 'main' ]]; then
             [[ "$VERIFY_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
             version="$VERIFY_VERSION"
@@ -56,6 +66,7 @@ jobs:
           if git cat-file -e "$source_ref:release/tauri-accepted" 2>/dev/null; then
             echo "tauri=true" >> "$GITHUB_OUTPUT"
           else
+            test -z "$PACKAGES_RUN_ID" || { echo 'Package reuse requires a Tauri release'; exit 1; }
             echo "tauri=false" >> "$GITHUB_OUTPUT"
           fi
           echo "tag=$source_ref" >> "$GITHUB_OUTPUT"
@@ -227,11 +238,13 @@ jobs:
   tauri:
     permissions:
       contents: write
+      actions: read
     needs: validate
     if: needs.validate.outputs.tauri == 'true' && inputs.verify_only != true
     uses: ./.github/workflows/tauri-release.yml
     with:
       tag: v${{ needs.validate.outputs.version }}
+      packages_run_id: ${{ inputs.packages_run_id || '' }}
     secrets: inherit
   tauri-verification:
     needs: validate

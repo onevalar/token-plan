@@ -5,14 +5,22 @@ on:
       tag:
         required: true
         type: string
+      packages_run_id:
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       tag:
         description: 'Approved vX.Y.Z tag on main, with release/X.Y.Z.md'
         required: true
         type: string
+      packages_run_id:
+        description: 'Stable release run with signed packages for the same tag'
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: tokenplan-tauri-public-release
   cancel-in-progress: false
@@ -22,6 +30,7 @@ jobs:
     outputs:
       source_ref: ${{ steps.meta.outputs.source_ref }}
       version: ${{ steps.meta.outputs.version }}
+      ci_run_id: ${{ steps.ci.outputs.run_id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,6 +51,26 @@ jobs:
           git show "$source_ref:release/tauri-accepted" > /tmp/accepted
           echo "source_ref=$source_ref" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check the source run before reusing packages
+        if: inputs.packages_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          RELEASE_SOURCE: ${{ steps.meta.outputs.source_ref }}
+          RELEASE_PACKAGE_RUN: ${{ inputs.packages_run_id }}
+        run: python3 script/ci/tauri_release_packages.py reuse
+      - name: Find main CI for the release commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REF: ${{ steps.meta.outputs.source_ref }}
+        run: |
+          if ci_run=$(python3 script/ci/tauri_ci_gate.py find "$SOURCE_REF" "$GITHUB_WORKFLOW_SHA") && [[ -n "$ci_run" ]]; then
+            echo "Using main CI run $ci_run for the release regression gate"
+            echo "run_id=$ci_run" >> "$GITHUB_OUTPUT"
+          else
+            echo 'Running the regression checks in this release workflow'
+          fi
   build:
     needs: validate
     uses: ./.github/workflows/tauri-preview.yml
@@ -49,12 +78,32 @@ jobs:
       source_ref: ${{ needs.validate.outputs.source_ref }}
       version: ${{ needs.validate.outputs.version }}
       production: true
+      release_artifacts: true
+      packages_run_id: ${{ inputs.packages_run_id }}
+      reuse_main_checks: ${{ needs.validate.outputs.ci_run_id != '' }}
     secrets: inherit
+  main-ci:
+    needs: validate
+    if: needs.validate.outputs.ci_run_id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify all regression jobs for the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REF: ${{ needs.validate.outputs.source_ref }}
+          CI_RUN_ID: ${{ needs.validate.outputs.ci_run_id }}
+        run: python3 script/ci/tauri_ci_gate.py wait "$SOURCE_REF" "$CI_RUN_ID"
   publish:
-    needs: [validate, build]
+    needs: [validate, build, main-ci]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.build.result == 'success' && (needs.main-ci.result == 'success' || (needs.validate.outputs.ci_run_id == '' && needs.main-ci.result == 'skipped')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -67,6 +116,14 @@ jobs:
         with:
           pattern: tauri-*
           path: artifacts
+          github-token: ${{ inputs.packages_run_id != '' && github.token || '' }}
+          run-id: ${{ inputs.packages_run_id || github.run_id }}
+      - name: Verify release package identities and checksums
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+          RELEASE_SOURCE: ${{ needs.validate.outputs.source_ref }}
+          RELEASE_PACKAGE_RUN: ${{ inputs.packages_run_id || github.run_id }}
+        run: python3 script/ci/tauri_release_packages.py verify artifacts
       - name: Check release download metadata
         run: python3 script/test_tauri_release_readme.py
       - name: Build and publish the signed update manifest

@@ -1,0 +1,199 @@
+name: Build a TokenPlan desktop package
+
+on:
+  workflow_call:
+    inputs:
+      os:
+        type: string
+        required: true
+      source_ref:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+      checks_only:
+        type: boolean
+        required: true
+      production:
+        type: boolean
+        required: true
+      release_artifacts:
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: package (${{ inputs.os }})
+    runs-on: ${{ inputs.os }}
+    defaults:
+      run:
+        working-directory: platforms/tauri
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platforms/tauri/package-lock.json
+      - uses: actions/setup-dotnet@v5
+        if: runner.os != 'macOS'
+        with:
+          global-json-file: platforms/desktop/global.json
+          cache: true
+          cache-dependency-path: platforms/desktop/TokenPlan.Core/packages.lock.json
+      - name: Use Ubuntu HTTPS package mirror
+        if: runner.os == 'Linux'
+        run: |
+          sudo find /etc/apt -maxdepth 2 -type f \( -name '*.list' -o -name '*.sources' -o -name '*mirrors.txt' \) -exec sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' {} +
+      - name: Install Linux webview prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@1.90.0
+        with:
+          targets: ${{ runner.os == 'macOS' && 'x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: platforms/tauri/src-tauri
+          shared-key: tauri-${{ inputs.os }}-${{ runner.arch }}
+          cache-bin: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Identify Swift compiler cache
+        if: runner.os == 'macOS'
+        id: compiler
+        shell: bash
+        run: python3 ../../script/ci/compiler_cache_key.py
+      - name: Restore Swift build cache
+        if: runner.os == 'macOS'
+        id: swift-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .build
+          key: swift-v1-${{ runner.arch }}-${{ steps.compiler.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}-${{ hashFiles('Package.swift', 'Sources/**', 'Tests/**') }}
+          restore-keys: |
+            swift-v1-${{ runner.arch }}-${{ steps.compiler.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}-
+      - run: npm ci
+      - run: npm run build
+      - name: Native backend regression checks
+        if: runner.os != 'macOS'
+        run: |
+          dotnet run --project ../desktop/TokenPlan.Core.Tests -c Release
+          dotnet run --project ../desktop/TokenPlan.Bridge.Tests -c Release
+      - name: Build native helper
+        env:
+          TOKENPLAN_UNIVERSAL: ${{ runner.os == 'macOS' && 'true' || 'false' }}
+        run: npm run prepare:bridge
+      - name: Build Tauri shell
+        run: |
+          # Restage fresh helper resources even after restoring build-script outputs.
+          python3 -c "from pathlib import Path; Path('src-tauri/build.rs').touch()"
+          cargo build --locked --manifest-path src-tauri/Cargo.toml
+      - name: Test Tauri shell
+        env:
+          TOKENPLAN_NATIVE_TRAY_REVIEW: tray-native-review.png
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Native helper protocol smoke test
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            node scripts/smoke-bridge.mjs src-tauri/target/debug/tokenplan-bridge.exe
+          else
+            node scripts/smoke-bridge.mjs src-tauri/target/debug/tokenplan-bridge
+          fi
+      - name: Save reusable Swift cache before signing
+        if: runner.os == 'macOS' && github.ref == 'refs/heads/main' && steps.swift-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .build
+          key: ${{ steps.swift-cache.outputs.cache-primary-key }}
+      - uses: apple-actions/import-codesign-certs@v7
+        if: runner.os == 'macOS' && !inputs.checks_only
+        with:
+          p12-file-base64: ${{ secrets.APPLE_CERTIFICATE }}
+          p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      - name: Select Mac signing identity
+        if: runner.os == 'macOS' && !inputs.checks_only
+        shell: bash
+        run: |
+          identity=$(security find-identity -v -p codesigning | awk -F'"' '/Developer ID Application/ {print $2; exit}')
+          test -n "$identity"
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+      - name: Sign nested Swift framework helpers
+        if: runner.os == 'macOS' && !inputs.checks_only
+        shell: bash
+        run: |
+          # Tauri signs the framework itself; Sparkle's nested apps also need our
+          # Developer ID, hardened runtime and secure timestamp before notarization.
+          codesign --force --deep --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" src-tauri/binaries/Sparkle.framework
+          codesign --verify --deep --strict src-tauri/binaries/Sparkle.framework
+      - name: Package signed updater artifacts
+        if: ${{ !inputs.checks_only }}
+        shell: bash
+        env:
+          TOKENPLAN_VERSION: ${{ inputs.version || '0.0.0' }}
+          TOKENPLAN_PRODUCTION: ${{ inputs.production && 'true' || 'false' }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: H4982D35ZR
+        run: |
+          node scripts/package-config.mjs
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            npm run tauri -- build --target universal-apple-darwin --config src-tauri/tauri.package.json
+          else
+            npm run tauri -- build --config src-tauri/tauri.package.json
+          fi
+      - name: Verify packaged updater signature
+        if: ${{ !inputs.checks_only }}
+        run: node scripts/verify-artifacts.mjs
+      - name: Check Linux ABI baseline
+        if: runner.os == 'Linux' && !inputs.checks_only
+        run: python3 ../../script/ci/check_linux_abi.py src-tauri/target/release/bundle
+      - name: Verify Linux DEB migration from legacy and 2.0.4 packages
+        if: runner.os == 'Linux' && !inputs.checks_only && inputs.production
+        shell: bash
+        run: |
+          package=$(find src-tauri/target/release/bundle/deb -maxdepth 1 -name '*.deb' -print -quit)
+          python3 ../../script/ci/check_linux_deb.py "$package"
+      - name: Sign the native Mac migration feed
+        if: runner.os == 'macOS' && !inputs.checks_only && inputs.production
+        env:
+          TOKENPLAN_VERSION: ${{ inputs.version }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: python3 ../../script/sign_tauri_transition.py
+      - name: Verify signed production helper can launch
+        if: runner.os == 'macOS' && !inputs.checks_only && inputs.production
+        run: |
+          node scripts/smoke-bridge.mjs 'src-tauri/target/universal-apple-darwin/release/bundle/macos/TokenPlan.app/Contents/Helpers/TokenPlan Bridge.app/Contents/MacOS/tokenplan-bridge'
+          node scripts/smoke-bridge.mjs 'src-tauri/target/universal-apple-darwin/release/bundle/macos/TokenPlan.app/Contents/Helpers/TokenPlan Bridge.app/Contents/MacOS/tokenplan-bridge' --production-defaults
+      - name: Record signed release package
+        if: inputs.release_artifacts
+        run: python3 ../../script/ci/tauri_release_packages.py record src-tauri/target transition --platform "$RUNNER_OS"
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_SOURCE: ${{ inputs.source_ref }}
+          RELEASE_PACKAGE_RUN: ${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.checks_only && 'native-checks' || 'tauri' }}-${{ runner.os }}
+          path: |
+            platforms/tauri/src-tauri/target/**/release/bundle/**/*.dmg
+            platforms/tauri/src-tauri/target/**/release/bundle/**/*.app.tar.gz*
+            platforms/tauri/src-tauri/target/**/release/bundle/**/*.exe*
+            platforms/tauri/src-tauri/target/**/release/bundle/**/*.AppImage*
+            platforms/tauri/src-tauri/target/**/release/bundle/**/*.deb
+            platforms/tauri/transition/appcast.xml
+            platforms/tauri/src-tauri/tray-native-review.png
+            platforms/tauri/src-tauri/release-package-*.json
+          retention-days: ${{ inputs.release_artifacts && 7 || 1 }}
+          if-no-files-found: warn

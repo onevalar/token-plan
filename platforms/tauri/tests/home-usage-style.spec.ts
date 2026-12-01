@@ -323,13 +323,13 @@ test('concentric rings keep independent readings and never pair unrelated quotas
  await expect(accounts.nth(6)).toContainText(messages('en').missing);
 });
 
-for(const language of ['en','zh-Hans','zh-Hant','ja','ko'])test(`Home styles fit with localized labels: ${language}`,async({page})=>{
- const data=largeDesktop();data.accounts[0].metrics[0].label='Claude Sonnet Extra Long Model Allowance';
- // Keep the narrow-panel regression: the grid must yield space to its numeric reading.
- if(language==='en')await page.setViewportSize({width:360,height:680});
- await mockDesktop(page,language,false,data);await page.goto('/');
- for(const theme of ['light','dark'] as const){
+for(const language of ['en','zh-Hans','zh-Hant','ja','ko']){
+ for(const theme of ['light','dark'] as const)test(`Home styles fit with localized labels: ${language}, ${theme}`,async({page})=>{
+  const data=largeDesktop();data.accounts[0].metrics[0].label='Claude Sonnet Extra Long Model Allowance';
+  // Keep the narrow-panel regression: the grid must yield space to its numeric reading.
+  if(language==='en')await page.setViewportSize({width:360,height:680});
   await page.emulateMedia({colorScheme:theme});
+  await mockDesktop(page,language,false,data);await page.goto('/');
   for(const style of ['Gauges','Percentage Grid',...Object.values(extraStyles)]){
    await settings(page,language);await choose(page,style,language);await back(page,language);
    const tiles=home(page).locator('.home-quota,.home-reading');await expect(tiles.first()).toContainText('46%');
@@ -341,8 +341,8 @@ for(const language of ['en','zh-Hans','zh-Hant','ja','ko'])test(`Home styles fit
    const bodies=await home(page).locator('.quota-body').evaluateAll(elements=>elements.slice(0,2).map(e=>e.getBoundingClientRect().y));
    if(bodies.length)expect(Math.abs(bodies[0]-bodies[1])).toBeLessThan(1);
   }
- }
-});
+ });
+}
 
 for(const language of ['en','zh-Hans','zh-Hant','ja','ko'])test(`style picker keeps localized labels inside their cards: ${language}`,async({page},info)=>{
  await mockDesktop(page,language,false,largeDesktop());await page.goto('/');await settings(page,language);

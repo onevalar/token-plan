@@ -1,6 +1,10 @@
 import {defineConfig, type Project} from '@playwright/test';
 import {layoutTests} from './playwright.suites';
 
+const port = Number(process.env.TOKENPLAN_TEST_PORT ?? 1421);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid TOKENPLAN_TEST_PORT');
+const baseURL = `http://127.0.0.1:${port}`;
+
 // One complete suite per platform, using its native webview engine family.
 // Shared tests retain their default viewport/motion; layout tests retain the
 // compact viewport and reduced motion used by the interactive preview suite.
@@ -31,9 +35,9 @@ export default defineConfig({
   : [['list']],
  globalTimeout: 60 * 60 * 1000,
  projects,
- use: {baseURL: 'http://127.0.0.1:1421', locale: 'zh-CN', trace: 'retain-on-failure'},
+ use: {baseURL, locale: 'zh-CN', trace: 'retain-on-failure'},
  webServer: {
-  command: 'npx vite --host 127.0.0.1 --port 1421 --strictPort',
-  url: 'http://127.0.0.1:1421', reuseExistingServer: false,
+  command: `npx vite --host 127.0.0.1 --port ${port} --strictPort`,
+  url: baseURL, reuseExistingServer: false,
  },
 });

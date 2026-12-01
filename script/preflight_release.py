@@ -2,13 +2,17 @@
 """Checks that a release is ready before you push its tag, and drafts notes from the commit log.
 
 Usage:
-  script/preflight_release.py 2.0.8            run the checks (nothing is changed or pushed)
-  script/preflight_release.py 2.0.8 --tests    also run unit, desktop, translation and three-platform UI tests
+  script/preflight_release.py 2.0.8            run quick checks before starting the cloud release
+  script/preflight_release.py 2.0.8 --tests    also run the full three-platform UI regression locally
+  script/preflight_release.py 2.0.8 --tests --ui-workers 3
+  script/preflight_release.py 2.0.8 --metadata-only
   script/preflight_release.py 2.0.8 --draft    print commit subjects since the last release to help write release/2.0.8.md
 
 The tag itself is always yours to push: this prints the command but never runs it.
 """
-import json, os, re, subprocess, sys, time
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json, re, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,15 +46,15 @@ def git(*args, check=True):
 
 
 def run(label, *cmd, cwd=None):
-    print(f'Running {label}...', flush=True)
+    print(f'Running {label}...\n', end='', flush=True)
     started = time.monotonic()
     result = subprocess.run(cmd, cwd=cwd or ROOT, text=True, capture_output=True)
-    print(f'{label}: {"PASS" if result.returncode == 0 else "FAIL"} in {time.monotonic() - started:.1f}s', flush=True)
+    print(f'{label}: {"PASS" if result.returncode == 0 else "FAIL"} in {time.monotonic() - started:.1f}s\n', end='', flush=True)
     tail = (result.stdout + result.stderr).strip().splitlines()[-3:]
     return result.returncode == 0, label, ' | '.join(tail)
 
 
-def checks(version, with_tests):
+def checks(version, metadata_only, ui_workers):
     out = []  # (ok, name, detail)
     wanted = parse(version)
     if not wanted:
@@ -74,26 +78,25 @@ def checks(version, with_tests):
     config = json.loads((ROOT / 'release' / 'update-config.json').read_text())
     out.append((config.get('publication_enabled') is True, 'publication is enabled', 'update-config.json has publication_enabled off'))
     out.append(run('translation tables are generated', 'python3', 'script/generate_localizations.py', '--report'))
-    if with_tests and all(ok for ok, _, _ in out):
-        out.extend(regression_checks())
+    if not metadata_only and all(ok for ok, _, _ in out):
+        out.extend(regression_checks(ui_workers))
     return out
 
 
-def regression_checks():
+def regression_checks(ui_workers=None):
     project = ROOT / 'platforms' / 'tauri'
     commands = [
         ('shared UI unit tests', ('npm', 'test'), project),
         ('UI coverage inventory', ('python3', 'script/ci/check_ui_coverage.py'), ROOT),
         ('release script tests', ('python3', '-m', 'unittest', 'discover', '-s', 'script', '-p', 'test_*.py'), ROOT),
         ('desktop core + translation checks', ('script/build_desktop.sh', 'test'), ROOT),
-        ('three-platform UI regression', ('npm', 'run', 'test:release-ui'), project),
     ]
-    results = []
-    for label, command, cwd in commands:
-        result = run(label, *command, cwd=cwd)
-        results.append(result)
-        if not result[0]:
-            break  # Fix cheap failures before starting the long browser regression.
+    with ThreadPoolExecutor(max_workers=len(commands)) as pool:
+        jobs = [pool.submit(run, label, *command, cwd=cwd) for label, command, cwd in commands]
+        results = [job.result() for job in jobs]
+    if ui_workers is not None and all(ok for ok, _, _ in results):
+        results.append(run('three-platform UI regression', 'npm', 'run', 'test:release-ui',
+                           '--', f'--workers={ui_workers}', cwd=project))
     return results
 
 
@@ -110,24 +113,31 @@ def draft(version):
 
 
 def main(argv):
-    args = [a for a in argv if not a.startswith('--')]
-    if len(args) != 1:
-        sys.exit(__doc__)
-    version = args[0].lstrip('v')
-    if '--draft' in argv:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('version')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--draft', action='store_true')
+    mode.add_argument('--metadata-only', action='store_true')
+    mode.add_argument('--tests', action='store_true', help='also run all local UI tests')
+    parser.add_argument('--ui-workers', type=int, help='Playwright workers for --tests (default: 1)')
+    args = parser.parse_args(argv)
+    if args.ui_workers is not None and (not args.tests or args.ui_workers < 1):
+        parser.error('--ui-workers requires --tests and a positive worker count')
+    version = args.version.removeprefix('v')
+    if args.draft:
         draft(version)
         return 0
-    results = checks(version, '--tests' in argv)
+    results = checks(version, args.metadata_only, (args.ui_workers or 1) if args.tests else None)
     for ok, name, detail in results:
         print(f'{"PASS" if ok else "FAIL"}  {name}' + (f'  ({detail})' if detail and not ok else ''))
     failed = [r for r in results if not r[0]]
     if failed:
         print(f'\n{len(failed)} check(s) failed; do not tag yet.')
         return 1
-    if '--tests' not in argv:
-        print('\nMetadata checks passed. Run again with --tests before tagging; UI regression has not run.')
+    if args.metadata_only:
+        print('\nMetadata checks passed. Run the quick preflight before tagging.')
         return 0
-    print(f'\nReady. When you approve the version, push the tag yourself:\n  git tag v{version} && git push origin v{version}')
+    print(f'\nReady to start the cloud release. Required cloud checks gate publication.\n  git tag v{version} && git push origin v{version}')
     return 0
 
 

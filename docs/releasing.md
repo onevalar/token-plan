@@ -7,15 +7,23 @@ notarizing and publishing, and the Tauri update feed in `updates/` follows. The 
 
 1. Write the notes: `script/preflight_release.py X.Y.Z --draft` prints the commit subjects since the last release as a starting point.
    Save the plain-language version as `release/X.Y.Z.md` (the workflow refuses empty notes) and commit it to `main`.
-2. Run `script/preflight_release.py X.Y.Z --tests` before tagging. This includes unit, desktop, translation and three-platform UI regression.
-   Install the Playwright Chromium and WebKit engines first (`npx playwright install chromium webkit` from `platforms/tauri`).
-   The command also checks: the version is newer than the last release and its tag is unused; the notes are present and substantial; the tree is clean,
-   on `main` and level with `origin/main`; the Tauri line is accepted and publication is enabled; the translation tables are generated.
-   Without `--tests`, it only checks metadata and does not report the release as ready. Failed metadata or an earlier test stops the
-   preflight before expensive UI regression; each executed stage prints its elapsed time.
-3. When it says "Ready", push the tag yourself (the script prints the command, it never pushes):
+2. Run `script/preflight_release.py X.Y.Z` before tagging. It verifies release metadata and generated translations, then runs the
+   UI unit tests, desktop checks, release-script tests and UI test inventory in parallel. For full local UI regression, install Chromium
+   and WebKit and add `--tests --ui-workers 3`. Use `--metadata-only` to inspect release metadata.
+3. When the preflight says it is ready to start the cloud release, push the approved tag:
    `git tag vX.Y.Z && git push origin vX.Y.Z`.
-4. Watch the workflow. Real-machine checks (install, tray, sign-in, refresh on Windows and Linux) are not automated and stay yours.
+4. Watch the workflow through publication and verify the public updater feed. The release waits for signed packages, all required
+   regression results and the Ubuntu installation tests. The preflight command never pushes a tag.
+
+## Recovering a release run
+
+- Use `gh run rerun RUN_ID --failed` to retry failed jobs in the same run. Playwright retries an individual failing case once first
+  and keeps its initial failure in the test report.
+- When a workflow fix requires a new run, reuse previously successful signed builds for the same approved tag with
+  `gh workflow run release.yml --ref main -f tag=vX.Y.Z -f packages_run_id=RUN_ID`.
+  Use a completed release run with all three successful package jobs and their package manifests still available. Release package artifacts
+  are retained for seven days. The workflow checks the source run, tag commit, version and file hashes, and runs the required tests
+  before publishing. Runs created before package manifests were added require a new build.
 
 ## What is not released any more
 
@@ -29,7 +37,10 @@ NSIS installer are for first installs, see `docs/desktop-clients.md#installers`.
   New PR commits cancel superseded runs. Documentation-only PRs skip expensive jobs but still finish the `CI` gate successfully;
   require that stable check in branch protection rather than matrix job names. Empty, oversized or mixed code/documentation diffs run
   the full suite. Failure or cancellation of an expected suite fails the gate, never turns it into a successful documentation skip.
-- Main CI runs the same native regression checks as releases, without signing or packaging. It prepares separate Rust dependency,
+- Main CI runs the same UI and Swift regression checks as releases, without signing or packaging. A release can wait for its matching
+  `main` push CI while building the signed packages. The release requires the same source commit and matching test workflows, and
+  verifies that all 12 UI shards, Swift tests and the final CI gate succeeded. If there is no eligible run, the release runs those checks itself.
+  Main CI prepares separate Rust dependency,
   Swift build and NuGet caches on `main`, where future release tags can restore them. Tag-only caches cannot be reused by another tag
   ([GitHub cache scope](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache)).
   Node and NuGet use setup-action caches. Rust uses `rust-cache` to retain compatible dependencies and discard workspace binaries and
@@ -38,6 +49,7 @@ NSIS installer are for first installs, see `docs/desktop-clients.md#installers`.
   signing. Restoring a cache never skips tests. Installers, signing credentials and update manifests are not cached.
   Avoid per-commit multi-gigabyte caches and browser caches: their upload/restore costs and eviction pressure can outweigh downloading.
 - UI regression and native building/packaging run in separate jobs. Publishing still waits for both jobs on all three systems.
+  Ubuntu 22.04 and 24.04 install checks start as soon as the Linux package is available.
   Swift backend tests also run independently of Mac helper/shell building; neither cache hits nor a successful build skip those tests.
   The test job only reads the Swift cache, so it cannot race the helper job to save a partial cache. Swift still recompiles substantial
   code after restoring `.build`; treat this as partial reuse, not a guarantee of a no-op build.

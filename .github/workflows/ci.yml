@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # PR updates replace old checks. Unique push groups also avoid GitHub replacing
 # a pending main run: every main commit must finish its complete suite.
