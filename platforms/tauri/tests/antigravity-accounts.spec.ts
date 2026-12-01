@@ -27,10 +27,11 @@ test('adds a second Antigravity Google account via browser OAuth and displays bo
  await page.getByRole('button', {name: '添加账号', exact: true}).click();
  await visible(page).getByRole('button', {name: 'Antigravity', exact: true}).click();
 
+ await expect(visible(page)).not.toContainText('已添加的账号都在订阅管理中');
  await visible(page).getByRole('textbox', {name: '账号备注（可选）', exact: true}).fill('备用订阅号');
- await visible(page).getByRole('button', {name: '在浏览器中登录新 Google 账号', exact: true}).click();
- await expect(visible(page)).toContainText('请在已打开的浏览器窗口中选择要监控的 Google 账号并完成授权。');
- await expect(visible(page).getByRole('button', {name: '复制登录链接', exact: true})).toBeVisible();
+ await visible(page).getByRole('button', {name: '浏览器登录 Google 账号', exact: true}).click();
+ await expect(visible(page)).toContainText('请在浏览器中选择 Google 账号并完成授权。');
+ await expect(visible(page).getByRole('button', {name: '复制链接', exact: true})).toBeVisible();
 
  const secondAccount = {
   ...structuredClone(primary),

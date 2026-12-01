@@ -85,18 +85,18 @@ export function AntigravityOnboarding({send,busy,language,targetId,onConnected}:
  };
 
  return <section className="account-onboarding" aria-label={tr('Connect Account')}>
-  <p className="group-description">{tr(targetId?'Sign in to this Google account in your browser to restore quota updates.':'Sign in with a Google account in your browser to track it alongside your current login. Your active Antigravity session stays unchanged.')}</p>
+  <p className="group-description">{tr(targetId?'Reauthorize this account in your browser.':'Sign in via browser without affecting your current login.')}</p>
   {!targetId&&!session&&<Input label={tr('Account Note (Optional)')} value={label} maxLength={120} disabled={disabled} onChange={e=>setLabel(e.target.value)}/>}
   {!session?<div className="onboarding-actions">
-   <Button size="sm" variant="secondary" disabled={disabled} loading={pending} onClick={()=>void startSignIn()}>{tr(targetId?'Sign In with Google in Browser':'Add Google Account in Browser')}</Button>
+   <Button size="sm" variant="secondary" disabled={disabled} loading={pending} onClick={()=>void startSignIn()}>{tr(targetId?'Sign In Again with Google':'Sign In with Google')}</Button>
   </div>:<ol className="login-steps"><li>
-   <span>{tr(session.opened?'Choose your Google account in the browser window that opened and grant access.':'Your browser did not open automatically. Copy the sign-in link below and open it in your browser.')}</span>
+   <span>{tr(session.opened?'Select a Google account in your browser to authorize.':'Browser did not open. Copy the link below to sign in.')}</span>
    <div className="onboarding-actions">
-    <Button size="sm" variant="ghost" disabled={disabled} onClick={()=>void navigator.clipboard.writeText(session.url).then(()=>setCopied(true))}>{copied?<><Check size={14}/>{tr('Copied')}</>:tr('Copy Sign-In Link')}</Button>
-    <Button size="sm" variant="ghost" disabled={disabled} onClick={()=>void reopenBrowser()}>{tr('Reopen Browser')}</Button>
+    <Button size="sm" variant="ghost" disabled={disabled} onClick={()=>void navigator.clipboard.writeText(session.url).then(()=>setCopied(true))}>{copied?<><Check size={14}/>{tr('Copied')}</>:tr('Copy Link')}</Button>
+    <Button size="sm" variant="ghost" disabled={disabled} onClick={()=>void reopenBrowser()}>{tr('Reopen')}</Button>
     <Button size="sm" variant="ghost" disabled={disabled} onClick={()=>void cancelSignIn()}>{tr('Cancel')}</Button>
    </div>
-   <small>{tr('Waiting for browser authorization… This page updates automatically once finished.')}</small>
+   <small>{tr('Waiting for authorization… updates automatically.')}</small>
   </li></ol>}
   {status&&<p className="group-description" role="status">{status}</p>}
   {error&&<p className="inline-error" role="alert">{error}</p>}

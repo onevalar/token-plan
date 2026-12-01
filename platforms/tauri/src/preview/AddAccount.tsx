@@ -37,7 +37,7 @@ export function AddAccount({state,send,t,busy,language,open,complete,setup,onSet
     <span className="account-entry"><ProviderLogo family={a.family}/><span className="record-label">{a.name}<small>{hint(a)}</small></span></span>
     <Button size="sm" variant="secondary" disabled={disabled} aria-label={`${tr(a.apiKey?'Set Up':'Add')} ${label(a)}`} onClick={()=>void add(a)}>{tr(a.apiKey?'Set Up':'Add')}</Button>
    </div>)}</div>
-   {!found.length&&<p className="group-description">{tr('Existing accounts are in Subscription Management, including accounts hidden from Home.')}</p>}
+   {!found.length&&selected.family!=='antigravity'&&<p className="group-description">{tr('Existing accounts are in Subscription Management, including accounts hidden from Home.')}</p>}
    {['claude','codex'].includes(selected.family)&&<AccountOnboarding key={selected.family} setup={setup?.provider===selected.family?setup:undefined} onSetupChange={onSetupChange} family={selected.family} send={send} busy={disabled} language={language} onConnected={accounts=>{
     const added=accounts[0];if(added)complete(label(added));
    }}/>}
