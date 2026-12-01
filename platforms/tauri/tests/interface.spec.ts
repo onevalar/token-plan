@@ -32,7 +32,7 @@ for(const remaining of [false,true])test(`quota emphasis follows real usage, rem
   await expect(rows.first().locator('.metric-name')).toHaveCSS('text-align','left');
   expect(await rows.first().locator('.metric-name').evaluate(e=>getComputedStyle(e).color)).toBe(await page.locator('.mac-preview').evaluate(e=>getComputedStyle(e).color));
   await expect(page.locator('.dashboard .identity-line h2').first()).toHaveCSS('font-weight','500');
-  await expect(page.locator('.dashboard .email')).toHaveCSS('font-weight','400');
+  await expect(page.locator('.dashboard .email')).toHaveCount(0);
   const contrasts=await page.evaluate(()=>{
    const ctx=document.createElement('canvas').getContext('2d')!;
    const luminance=(color:string)=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);
@@ -148,7 +148,8 @@ test('account settings allow zero home metrics and preserve another account',asy
  await page.getByRole('switch',{name:'显示账号 Claude first@example.com',exact:true}).click();
  await page.getByRole('button',{name:'返回',exact:true}).click();
  await expect(page.getByText('first@example.com',{exact:true})).toHaveCount(0);
- await expect(page.getByText('second.with.a.long.address@example.com',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Claude second.with.a.long.address@example.com',exact:true})).toBeVisible();
+ await expect(page.locator('.dashboard .email')).toHaveCount(0);
  await page.screenshot({path:info.outputPath('account-hidden.png'),fullPage:true});
 });
 test('ring and percentage keep the same accounts and removal is confirmed',async({page},info)=>{
@@ -248,8 +249,9 @@ test('confirmed account removal leaves contiguous tray numbering',async({page})=
  // Arc intentionally ignores a confirming press within its 280 ms accidental-double-click guard.
  await page.waitForTimeout(300);
  await page.getByRole('group').getByRole('button',{name:'移除账号',exact:true}).click();
- await expect(page.locator('.account-block').filter({hasText:'first@example.com'})).toHaveCount(0);
- await expect(page.locator('.account-block').filter({hasText:'second.with.a.long.address@example.com'})).toHaveCount(1);
+ await expect(page.getByRole('button',{name:'Claude first@example.com',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Claude second.with.a.long.address@example.com',exact:true})).toHaveCount(1);
+ await expect(page.locator('.dashboard .email')).toHaveCount(0);
  await page.getByRole('button',{name:'更多',exact:true}).click();await page.getByRole('menuitem',{name:'通用设置'}).click();
  await expect(page.locator('.menu-bar-preview .tray-glyph')).toHaveCount(2);
  await expect(page.locator('.menu-bar-preview .tray-glyph sup')).toHaveCount(0);

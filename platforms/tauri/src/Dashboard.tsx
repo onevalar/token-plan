@@ -62,7 +62,6 @@ export function Dashboard({accounts,open,openSettings,retry,busy=false,now,langu
      {!openAI&&group.accounts.length===1&&<ProviderLogo family={a.family}/>}
      <div className="identity-text">
       <div className="identity-line"><h2>{group.accounts.length>1?accountTitle(a.email)||a.name:openAI?(a.family==='codex'?'Codex':'API'):a.name}</h2><span className="plan">{a.plan}</span></div>
-      {group.accounts.length===1&&a.email&&<span className="email">{accountTitle(a.email)}</span>}
      </div>
      <ChevronRight className="account-chevron" size={18} aria-hidden="true"/>
     </Button>

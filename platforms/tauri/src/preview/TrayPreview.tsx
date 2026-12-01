@@ -22,8 +22,8 @@ export function TrayGlyph({family,metrics,badge,style='ring',position='inside',t
  return <span className="tray-glyph" aria-hidden="true" data-layout={left?'left':'inside'} data-triple={triple}>
   <span className="tray-mark-cell" style={{'--mark-side':`${side}px`} as CSSProperties}>
    <ProviderLogo family={family}/>{ring&&!left&&rings}
+   {badge!=null&&!triple&&<sup className="tray-badge">{badge<=9?badge:'+'}</sup>}
   </span>
-  {badge!=null&&!triple&&<sup className="tray-badge">{badge<=9?badge:'+'}</sup>}
   {left&&rings}
   {sparkline&&<><StaticSparkline values={sparkline.values}/><span className="tray-trend-values"><span>{tokenReading(sparkline.values.at(-1)??null)} {tokensLabel}{(sparkline.partial||sparkline.invalid)&&'*'}</span><span>{selected.map(reading).join(' · ')}</span></span></>}
   {!ring&&!sparkline&&selected.length>0&&<span className={`tray-values ${selected.length===3?'three-values':''}`}>{selected.map((m,i)=><span key={i}>{reading(m)}</span>)}</span>}

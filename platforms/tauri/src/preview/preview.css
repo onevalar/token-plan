@@ -24,7 +24,9 @@
 .mac-preview .preview-page:hover::-webkit-scrollbar-thumb { background-color:color-mix(in oklab,var(--foreground) 25%,transparent); }
 .mac-preview .preview-page[data-page="home"] { padding:0 24px var(--space-2); }
 .mac-preview .provider:last-child { border-bottom:0; }
-.mac-preview .provider { padding-block:14px; }
+.mac-preview .provider { padding-block:12px; }
+.mac-preview .dashboard .provider-heading { margin-bottom:4px; }
+.mac-preview .dashboard .account-block + .account-block { margin-top:8px;padding-top:6px;border-top:1px solid var(--border-subtle); }
 .mac-preview .dashboard .identity-line h2 { color:var(--foreground); }
 .mac-preview .dashboard .email,.mac-preview .dashboard .plan { font-size:var(--text-xs);font-weight:400;color:var(--text-secondary); }
 .mac-preview .detail-group > p,.mac-preview .dashboard .notice { overflow-wrap:anywhere; }
@@ -139,9 +141,9 @@
 
 /* Compact changes spacing, not the text size or the number of visible metrics. */
 .mac-preview[data-density="compact"] .dashboard .provider { padding-block:10px; }
-.mac-preview[data-density="compact"] .dashboard .family-heading { margin-bottom:2px; }
-.mac-preview[data-density="compact"] .dashboard .provider-heading { margin-bottom:0;min-height:32px; }
-.mac-preview[data-density="compact"] .dashboard .account-block + .account-block { margin-top:8px;padding-top:6px;border-top:1px solid var(--border-subtle); }
+.mac-preview[data-density="compact"] .dashboard .family-heading { margin-bottom:0; }
+.mac-preview[data-density="compact"] .dashboard .provider-heading { margin-bottom:0;min-height:28px; }
+.mac-preview[data-density="compact"] .dashboard .account-block + .account-block { margin-top:6px;padding-top:5px;border-top:1px solid var(--border-subtle); }
 .mac-preview[data-density="compact"] .dashboard .metric { min-height:28px; }
 .mac-preview[data-density="compact"] .dashboard .metric-chart { min-height:30px; }
 .mac-preview[data-density="compact"] .dashboard .metric-chart svg { height:22px; }
@@ -161,7 +163,7 @@
 .mac-preview .tray-mark-cell .provider-logo { position:absolute;width:var(--mark-side);height:var(--mark-side);left:calc((28px - var(--mark-side))/2);top:calc((28px - var(--mark-side))/2); }
 .mac-preview .tray-mark-cell .tray-rings { position:absolute;inset:0; }
 .mac-preview .tray-glyph > .tray-rings { margin-left:4.2px;flex-shrink:0; }
-.mac-preview .tray-badge { align-self:flex-start;position:static;width:8.4px;font-size:9.1px;line-height:12px;padding-top:1px;font-weight:600;opacity:.85;text-align:center;font-variant-numeric:tabular-nums; }
+.mac-preview .tray-badge { position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:999px;background:var(--foreground);color:var(--background);box-shadow:0 0 0 1.5px var(--background);font-size:8.5px;line-height:1;font-weight:800;display:grid;place-items:center;font-variant-numeric:tabular-nums;pointer-events:none; }
 .mac-preview .tray-values { display:flex;flex-direction:column;gap:0;margin-left:2.8px;font-size:12px;line-height:14px;font-weight:600;font-variant-numeric:tabular-nums; }
 .mac-preview .tray-values.three-values { flex-direction:row;align-items:center;font-size:14px;gap:5px; }
 .mac-preview .tray-values.three-values span+span::before { content:'·';margin-right:5px; }
@@ -247,7 +249,7 @@
 .mac-preview .notice-block { display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px; }
 .mac-preview .notice-block .notice { margin:0;flex:1;min-width:0; }
 .mac-preview .notice-action { flex:none; }
-.mac-preview .account-detail-entry { width:calc(100% + 16px);height:auto;min-height:44px;padding:4px 8px;margin-inline:-8px;text-align:left; }
+.mac-preview .account-detail-entry { width:calc(100% + 16px);height:auto;min-height:36px;padding:4px 8px;margin-inline:-8px;text-align:left; }
 .mac-preview .account-detail-entry > span,.mac-preview .account-detail-entry > span > span,.mac-preview .account-detail-entry > span > span > span { display:flex;align-items:center;min-width:0;width:100% !important;gap:10px; }
 .mac-preview .account-detail-entry .identity-text { flex:1;min-width:0; }
 .mac-preview .account-chevron { flex:none;color:var(--text-secondary); }

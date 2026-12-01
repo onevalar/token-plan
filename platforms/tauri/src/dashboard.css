@@ -1,22 +1,24 @@
 /* Service grouping is structural, not another card surface over the panel material. */
-.mac-preview .preview-page[data-page="home"] { scroll-padding-top:calc(44px + var(--space-2)); }
+.mac-preview .preview-page[data-page="home"] { scroll-padding-top:calc(28px + var(--space-2)); }
 .mac-preview .dashboard .service-group {
  padding-inline:0;border:0;border-bottom:1px solid var(--border);border-radius:0;
  background:transparent;min-width:0;
 }
 .mac-preview .dashboard > .service-group:last-child,
 .mac-preview .dashboard > .dashboard-group:last-child > .service-group:last-child { border-bottom:0; }
-.mac-preview .dashboard .openai-group { padding-block:14px; }
-.mac-preview[data-density="compact"] .dashboard .openai-group { padding-block:10px; }
-.mac-preview .dashboard .openai-group .provider { border:0; }
-.mac-preview .dashboard .openai-group .provider + .provider { border-top:1px solid var(--border-subtle); }
+.mac-preview .dashboard .openai-group { padding-block:12px; }
+.mac-preview[data-density="compact"] .dashboard .openai-group { padding-block:8px; }
+.mac-preview .dashboard .openai-group .provider { border:0;padding-block:0; }
+.mac-preview .dashboard .openai-group .provider + .provider { border-top:1px solid var(--border-subtle);margin-top:8px;padding-top:8px; }
 .mac-preview .dashboard .value,.mac-preview .dashboard .amount { font-weight:500; }
 .mac-preview .dashboard .metric:not([data-tone="critical"]) .value,.mac-preview .dashboard .amount { color:var(--foreground); }
 /* The service name remains in view while scrolling through its accounts and large usage styles. */
 .mac-preview .dashboard .service-group > .family-heading {
- position:sticky;top:0;z-index:2;margin:0 0 var(--space-2);
- padding:var(--space-2) 0;min-height:44px;background:var(--background);
+ position:sticky;top:0;z-index:2;margin:0 0 2px;
+ padding:0 0 2px;min-height:28px;background:var(--background);
 }
+.mac-preview .dashboard .service-group > .family-heading ~ .account-block .account-detail-entry,
+.mac-preview .dashboard .openai-group .account-detail-entry { min-height:30px;padding:2px 8px; }
 :root[data-panel="glass"] .mac-preview .dashboard .service-group > .family-heading {
  background:transparent;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
 }
