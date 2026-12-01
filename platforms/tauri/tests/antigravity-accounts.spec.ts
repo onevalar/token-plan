@@ -23,6 +23,9 @@ test('adds a second Antigravity Google account via browser OAuth and displays bo
  await mockDesktop(page, 'zh-Hans', false, data);
  await page.goto('/');
 
+ // Single-account services stay clean on Home without repeating the email address.
+ await expect(page.locator('.dashboard section[data-provider="antigravity"]')).not.toContainText('first-google@gmail.com');
+
  await menu(page, '订阅管理');
  await page.getByRole('button', {name: '添加账号', exact: true}).click();
  await visible(page).getByRole('button', {name: 'Antigravity', exact: true}).click();

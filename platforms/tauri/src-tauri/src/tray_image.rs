@@ -62,15 +62,51 @@ fn reading(metric: &crate::model::Metric) -> String {
         .unwrap_or_else(|| "—".into())
 }
 
-/// A restrained superscript in a 12px slot, or centered inside three rings.
+/// Bottom-right solid inverted circle badge anchored onto the 40x40 mark cell, or centered inside
+/// three rings. Punching a small transparent halo separates the circle cleanly from the icon/ring
+/// underneath, and knocking out the digit makes the badge visually distinct from adjacent percentages.
 /// Values above nine use +; the menu/tooltip still identify every account in full.
 fn draw_badge(pixmap: &mut tiny_skia::Pixmap, badge: Option<usize>, center: Option<u32>) {
-    if let Some(n) = badge {
-        let label = if n <= 9 { n.to_string() } else { "+".into() };
-        let x = center.unwrap_or(46);
-        let baseline = if center.is_some() { 24.5 } else { 14.0 };
-        let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{HEIGHT}"><text x="{x}" y="{baseline}" text-anchor="middle" font-family="{FONT}" font-size="13" font-weight="600" fill="black" fill-opacity="0.85">{label}</text></svg>"#, w = pixmap.width());
+    let Some(n) = badge else { return };
+    let label = if n <= 9 { n.to_string() } else { "+".into() };
+    if let Some(x) = center {
+        let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{HEIGHT}"><text x="{x}" y="24.5" text-anchor="middle" font-family="{FONT}" font-size="13" font-weight="600" fill="black" fill-opacity="0.85">{label}</text></svg>"#, w = pixmap.width());
         draw(pixmap, &svg, tiny_skia::Transform::identity());
+        return;
+    }
+    let (cx, cy) = (31.5_f32, 31.5_f32);
+    let halo_r = 9.5_f32;
+    let badge_r = 7.8_f32;
+    let pw = pixmap.width();
+    for y in 20..HEIGHT {
+        for x in 20..40 {
+            let dist = ((x as f32 + 0.5 - cx).powi(2) + (y as f32 + 0.5 - cy).powi(2)).sqrt();
+            if dist <= halo_r {
+                let edge = (halo_r - dist).clamp(0.0, 1.0);
+                let idx = ((y * pw + x) * 4) as usize;
+                let a = pixmap.data()[idx + 3] as f32;
+                let next = (a * (1.0 - edge)).round() as u8;
+                pixmap.data_mut()[idx..idx + 4].copy_from_slice(&[0, 0, 0, next]);
+            }
+        }
+    }
+    let mut digit = tiny_skia::Pixmap::new(40, HEIGHT).unwrap();
+    let svg = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="40" height="{HEIGHT}"><text x="{cx}" y="35.6" text-anchor="middle" font-family="{FONT}" font-size="11.5" font-weight="800" fill="black">{label}</text></svg>"#
+    );
+    draw(&mut digit, &svg, tiny_skia::Transform::identity());
+    for y in 22..HEIGHT {
+        for x in 22..40 {
+            let dist = ((x as f32 + 0.5 - cx).powi(2) + (y as f32 + 0.5 - cy).powi(2)).sqrt();
+            if dist <= badge_r + 0.6 {
+                let circle_cov = (badge_r + 0.5 - dist).clamp(0.0, 1.0);
+                let digit_alpha = digit.pixel(x, y).unwrap().alpha() as f32 / 255.0;
+                let badge_alpha = (circle_cov * (1.0 - digit_alpha) * 255.0).round() as u8;
+                let idx = ((y * pw + x) * 4) as usize;
+                let existing = pixmap.data()[idx + 3];
+                pixmap.data_mut()[idx..idx + 4].copy_from_slice(&[0, 0, 0, existing.max(badge_alpha)]);
+            }
+        }
     }
 }
 
@@ -91,7 +127,7 @@ fn render_with_trend(account: &Account, badge: Option<usize>, style: &str, posit
     let pinned: Vec<_> = account.metrics.iter().filter(|m| m.pinned).take(3).collect();
     let ring = style == "ring" && !pinned.is_empty() && pinned.iter().all(|m| m.percent.is_some() || m.unit == "percent");
     let triple = ring && pinned.len() == 3;
-    let core_width = if badge.is_some() && !triple { 52 } else { 40 };
+    let core_width = 40;
     let outside = ring && (position == "left" || pinned.len() > 2);
     let ring_offset = if triple { 36 } else if outside { core_width + 6 } else { 0 };
     if pinned.is_empty() {
@@ -272,18 +308,27 @@ mod tests {
             assert_eq!(plain.width(),40);
             for n in 1..=9 {
                 let numbered=render(&a,Some(n),"ring");
-                assert_eq!(numbered.width(),52);
-                for y in 0..HEIGHT {
-                    assert_eq!(&plain.rgba()[(y*40*4) as usize..((y+1)*40*4) as usize],
-                        &numbered.rgba()[(y*52*4) as usize..((y*52+40)*4) as usize]);
+                // Bottom-right solid badge sits inside the 40px mark cell without widening it.
+                assert_eq!(numbered.width(),40);
+                // Top-left quadrant of the mark/ring stays pixel-identical.
+                for y in 0..20 {
+                    assert_eq!(&plain.rgba()[(y*40*4) as usize..((y*40+20)*4) as usize],
+                        &numbered.rgba()[(y*40*4) as usize..((y*40+20)*4) as usize]);
                 }
-                let ink=(0..HEIGHT).flat_map(|y|(40..52).map(move|x|(x,y)))
-                    .filter(|&(x,y)|numbered.rgba()[((y*52+x)*4+3) as usize]>100).count();
-                assert!(ink>15,"badge {n} is illegible");
+                let solid=(22..HEIGHT).flat_map(|y|(22..40).map(move|x|(x,y)))
+                    .filter(|&(x,y)|numbered.rgba()[((y*40+x)*4+3) as usize]>200).count();
+                let cutout=(26..37).flat_map(|y|(27..36).map(move|x|(x,y)))
+                    .filter(|&(x,y)|numbered.rgba()[((y*40+x)*4+3) as usize]<100).count();
+                assert!(solid>80 && cutout>12,"badge {n} circle/cutout is illegible (solid={solid}, cutout={cutout})");
             }
             // Overflow cannot grow a two-digit label into a neighboring account.
-            assert_eq!(render(&a,Some(10),"ring").width(),52);
+            assert_eq!(render(&a,Some(10),"ring").width(),40);
         }
+        // In percentage mode, the corner badge stays cleanly separated from adjacent percentage digits.
+        let pct=render(&ring_account(2,25.),Some(1),"percentage");
+        let gap_ink=(0..HEIGHT).flat_map(|y|(41..43).map(move|x|(x,y)))
+            .filter(|&(x,y)|pct.rgba()[((y*pct.width()+x)*4+3) as usize]>0).count();
+        assert_eq!(gap_ink,0,"badge must stay separated from adjacent percentage values");
     }
     #[test]
     fn three_rings_move_the_logo_left_without_losing_values_on_style_changes() {

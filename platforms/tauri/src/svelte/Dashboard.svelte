@@ -64,7 +64,6 @@
        <div class="account-entry-content">
         {#if !openAI&&group.accounts.length===1}<ProviderLogo family={a.family}/>{/if}
         <div class="identity-text"><div class="identity-line"><h2>{group.accounts.length>1?accountTitle(a.email)||a.name:openAI?(a.family==='codex'?'Codex':'API'):a.name}</h2><span class="plan">{a.plan}</span></div>
-         {#if group.accounts.length===1&&a.email}<span class="email">{accountTitle(a.email)}</span>{/if}
         </div><ChevronRight class="account-chevron" size={18} aria-hidden="true"/>
        </div>
       </Button>

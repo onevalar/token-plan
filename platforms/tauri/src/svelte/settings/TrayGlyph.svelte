@@ -25,8 +25,7 @@
  </svg>
 {/snippet}
 <span class="tray-glyph" aria-hidden="true" data-layout={left ? 'left' : 'inside'} data-triple={triple}>
- <span class="tray-mark-cell" style={`--mark-side:${side}px`}><ProviderLogo {family}/>{#if ring && !left}{@render rings()}{/if}</span>
- {#if badge != null && !triple}<sup class="tray-badge">{badge <= 9 ? badge : '+'}</sup>{/if}
+ <span class="tray-mark-cell" style={`--mark-side:${side}px`}><ProviderLogo {family}/>{#if ring && !left}{@render rings()}{/if}{#if badge != null && !triple}<sup class="tray-badge">{badge <= 9 ? badge : '+'}</sup>{/if}</span>
  {#if left}{@render rings()}{/if}
  {#if sparkline}<StaticSparkline class="tray-sparkline" values={sparkline.values}/><span class="tray-trend-values"><span>{tokenReading(sparkline.values.at(-1) ?? null)} {tokensLabel}{sparkline.partial || sparkline.invalid ? '*' : ''}</span><span>{selected.map(reading).join(' · ')}</span></span>{/if}
  {#if !ring && !sparkline && selected.length > 0}<span class={`tray-values ${selected.length === 3 ? 'three-values' : ''}`}>{#each selected as m}<span>{reading(m)}</span>{/each}</span>{/if}

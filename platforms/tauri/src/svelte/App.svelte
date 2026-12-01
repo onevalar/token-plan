@@ -128,7 +128,7 @@
      <DropdownMenu.Trigger aria-label={basic.more} class="header-menu-trigger">
       {#snippet child({props})}<Button {...props} size="icon" variant="ghost" aria-label={basic.more}><Ellipsis size={19}/></Button>{/snippet}
      </DropdownMenu.Trigger>
-     <DropdownMenu.Content align="end" class="header-menu" collisionPadding={12}>
+     <DropdownMenu.Content align="end" class="header-menu" sideOffset={4} collisionPadding={8}>
       <DropdownMenu.Item onSelect={()=>push('settings')}>{t.settings}</DropdownMenu.Item>
       <DropdownMenu.Item onSelect={()=>push('configure')}>{tr('Subscription Management')}</DropdownMenu.Item>
       <DropdownMenu.Item onSelect={()=>push('history')}>{tr('Usage Statistics')}</DropdownMenu.Item>
