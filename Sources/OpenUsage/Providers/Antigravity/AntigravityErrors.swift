@@ -12,6 +12,8 @@ enum AntigravityError: Error, LocalizedError, Equatable {
     case invalidCredentialData
     /// A token was found but rejected (401/403) and a refresh couldn't recover it.
     case authExpired
+    /// An account-scoped Google login expired or was revoked and requires browser sign-in again.
+    case accountAuthExpired
     /// Credentials exist and look valid, but every endpoint was unreachable (network / server outage).
     /// Distinct from `notSignedIn` so a signed-in user isn't told to start Antigravity during an outage.
     case unavailable
@@ -26,6 +28,8 @@ enum AntigravityError: Error, LocalizedError, Equatable {
             return tr("Antigravity credentials are invalid. Open Antigravity or run `agy` to sign in again.")
         case .authExpired:
             return tr("Antigravity sign-in expired. Open Antigravity or run `agy` to refresh.")
+        case .accountAuthExpired:
+            return tr("Google sign-in expired for this Antigravity account. Sign in again to refresh.")
         case .unavailable:
             return tr("Antigravity usage is temporarily unavailable. Try again shortly.")
         }

@@ -10,8 +10,8 @@ while (await Console.In.ReadLineAsync() is { } line)
     {
         if (line.Length > 65536) throw new InvalidDataException();
         using var request = JsonDocument.Parse(line);
-        var state = await session.Execute(request.RootElement);
-        Console.WriteLine(JsonSerializer.Serialize(new { ok = true, state }));
+        var envelope = await session.ExecuteEnvelope(request.RootElement);
+        Console.WriteLine(JsonSerializer.Serialize(envelope));
     }
     catch (Exception error)
     {

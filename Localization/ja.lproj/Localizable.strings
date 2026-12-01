@@ -102,6 +102,7 @@
 "Actual samples only; gaps and resets are not connected." = "実際の観測のみ表示し、欠落やリセットをまたいで接続しません。";
 "Add" = "追加";
 "Add Account" = "アカウントを追加";
+"Add Google Account in Browser" = "ブラウザで Google アカウントを追加";
 "Add Note" = "メモを追加";
 "Add Service" = "サービスを追加";
 "Add Service Login" = "サービスのログインを追加";
@@ -224,6 +225,7 @@
 "Choose which accounts appear in your overview and refresh automatically." = "概要に表示し、自動更新するアカウントを選びます。";
 "Choose which accounts appear on Home. Hidden accounts stay in this list." = "ホームに表示するアカウントを選びます。非表示にしても、この一覧に残ります。";
 "Choose which accounts appear on Home. The same order is used in the menu bar." = "ホームに表示するアカウントを選びます。メニューバーもこの順序で並びます。";
+"Choose your Google account in the browser window that opened and grant access." = "開いたブラウザのウィンドウで Google アカウントを選び、アクセスを許可してください。";
 "Claude Code logs on this device. Includes logs from different sign-ins, not the current account's complete usage." = "この端末の Claude Code ログを集計します。別のログイン時の記録も含み、現在のアカウント全体の使用量ではありません。";
 "Claude Desktop login couldn't be read. Open Claude Desktop, then try again." = "Claude Desktop のログイン情報を読み取れません。Claude Desktop を開いてからもう一度お試しください。";
 "Claude Desktop login found. Refresh once and choose Always Allow to connect it." = "Claude Desktop のログインが見つかりました。一度更新して「常に許可」を選ぶと接続できます。";
@@ -279,6 +281,7 @@
 "Copilot usage response invalid. Try again later." = "Copilot の使用量の応答が無効です。後でもう一度お試しください。";
 "Copy Log Path" = "ログのパスをコピー";
 "Copy Login Command" = "ログインコマンドをコピー";
+"Copy Sign-In Link" = "サインインリンクをコピー";
 "Cost" = "コスト";
 "Cost Estimates" = "コスト見積もり";
 "Cost Not Recorded" = "費用は未記録";
@@ -291,6 +294,7 @@
 "Could not apply this change. Refresh and try again." = "変更できません。更新して再試行してください。";
 "Could not check for updates. Try again later." = "更新を確認できません。後で再試行してください。";
 "Could not check or install the update. Try again later." = "更新を確認またはインストールできません。後で再試行してください。";
+"Could not complete sign-in. Try again." = "サインインを完了できませんでした。もう一度お試しください。";
 "Could not complete this step. Check the directory or login and try again." = "操作を完了できませんでした。フォルダやログイン状態を確認し、再試行してください。";
 "Could not install the update. Try again later." = "更新をインストールできません。後で再試行してください。";
 "Could not load display settings." = "表示設定を読み込めませんでした。";
@@ -299,9 +303,14 @@
 "Could not load the Home usage style. Choose a style to save it again." = "ホームの使用量表示を読み込めませんでした。表示形式を選び直して保存してください。";
 "Could not load the personal cost reference. Set it again to save." = "個人用の費用目安を読み込めませんでした。設定し直して保存してください。";
 "Could not open a terminal. Copy this command and run it in your terminal." = "ターミナルを開けませんでした。このコマンドをコピーして実行してください。";
+"Could not open the browser. Copy the sign-in link instead." = "ブラウザを開けませんでした。代わりにサインインリンクをコピーしてください。";
+"Could not reach Google to finish signing in. Check your network and try again." = "Google に接続してサインインを完了できませんでした。ネットワークを確認してもう一度お試しください。";
 "Could not refresh accounts. Check their status." = "アカウントを更新できませんでした。状態を確認してください。";
 "Could not save quota samples." = "利用枠の観測を保存できませんでした。";
+"Could not save the new Google account locally. Check disk permissions and try again." = "新しい Google アカウントを保存できませんでした。ディスクの権限を確認してやり直してください。";
 "Could not save. Try again." = "保存できません。再試行してください。";
+"Could not start Google sign-in. Try again." = "Google サインインを開始できませんでした。もう一度お試しください。";
+"Could not verify the browser sign-in callback. Try again." = "ブラウザのサインイン応答を確認できませんでした。もう一度お試しください。";
 "Couldn't %@ the terminal helper: %@" = "ターミナルヘルパーを%1$@できませんでした：%2$@";
 "Couldn't copy the log path to the clipboard." = "ログのパスをクリップボードにコピーできませんでした。";
 "Couldn't reach %@. Check your connection." = "%@ に接続できません。接続を確認してください。";
@@ -504,6 +513,11 @@
 "GitHub token invalid or expired. Re-authenticate (gh auth login) and try again." = "GitHub トークンが無効か期限切れです。再認証（gh auth login）してからもう一度お試しください。";
 "Global Shortcut" = "グローバルショートカット";
 "Global shortcuts are unavailable in this desktop session." = "このデスクトップ環境ではグローバルショートカットを利用できません。";
+"Google Account Connected" = "Google アカウントを接続しました";
+"Google authorization expired before completion. Sign in again." = "完了前に Google の承認が期限切れになりました。もう一度サインインしてください。";
+"Google did not return a refresh credential. Sign in again and grant offline access." = "Google から更新用トークンが返されませんでした。もう一度サインインしてアクセスを許可してください。";
+"Google sign-in expired for this Antigravity account. Sign in again to refresh." = "この Antigravity アカウントの Google サインインの有効期限が切れました。もう一度サインインして更新してください。";
+"Google sign-in was canceled in the browser." = "ブラウザで Google サインインがキャンセルされました。";
 "Got It" = "わかりました";
 "Granted" = "付与済み";
 "Green" = "緑";
@@ -636,6 +650,7 @@
 "Mini Instruments" = "ミニメーター";
 "Minutes" = "分";
 "Missing" = "未記録";
+"Missing Authorization Code" = "承認コードがありません";
 "Missing days stay blank. Without recent records, only selected values appear. Device history appears once per provider. An asterisk marks partial or invalid history." = "記録のない日は空白にし、最近の記録がなければ数値のみ表示します。端末の履歴はプロバイダーごとに一度だけ表示し、不完全または無効な記録には星印を付けます。";
 "Model Breakdown" = "モデル別内訳";
 "Model Details" = "モデルの詳細";
@@ -920,6 +935,7 @@
 "Remove?" = "削除しますか？";
 "Removed from menu bar" = "メニューバーから削除しました";
 "Removing…" = "削除中…";
+"Reopen Browser" = "ブラウザをもう一度開く";
 "Reopen Terminal" = "ターミナルを再度開く";
 "Reorder" = "並べ替え";
 "Replace Key" = "キーを変更";
@@ -1034,12 +1050,21 @@
 "Side-by-Side Columns" = "縦棒の並列";
 "Sign In Again" = "再度サインイン";
 "Sign In to Another Account" = "別のアカウントにログイン";
+"Sign In with Google in Browser" = "ブラウザで Google にサインイン";
 "Sign in to GitHub Copilot in your editor, or run gh auth login, and try again." = "エディタで GitHub Copilot にサインインするか、gh auth login を実行してからもう一度お試しください。";
 "Sign in to the provider's app or CLI, then restart TokenPlan to detect it. API keys can be entered in the service's settings." = "サービスのアプリやCLIでログインし、TokenPlanを再起動して検出します。APIキーは該当サービスの設定で入力できます。";
+"Sign in to this Google account in your browser to restore quota updates." = "ブラウザでこの Google アカウントにサインインして、上限の更新を再開してください。";
 "Sign in with Antigravity, then refresh." = "Antigravity にログインして更新してください。";
 "Sign in with Claude Code, then refresh." = "Claude Code でログインしてから更新してください。";
+"Sign in with a Google account in your browser to track it alongside your current login. Your active Antigravity session stays unchanged." = "ブラウザで別の Google アカウントにサインインすると、現在の Antigravity セッションを変えずに並べて使用状況を追跡できます。";
 "Sign in with the Codex CLI, then refresh." = "Codex CLI でログインしてから更新してください。";
 "Sign in with the Cursor desktop app, then refresh." = "Cursor デスクトップアプリでログインしてから更新してください。";
+"Sign-In Canceled" = "サインインをキャンセルしました";
+"Sign-In Could Not Be Verified" = "サインインを確認できませんでした";
+"Sign-in session expired. Start sign-in again." = "サインインセッションの有効期限が切れました。もう一度開始してください。";
+"Sign-in was canceled or timed out." = "サインインがキャンセルされたか、タイムアウトしました。";
+"Signed in to a different Google account. Choose the matching Google account and try again." = "別の Google アカウントにサインインしました。該当する Google アカウントを選んでやり直してください。";
+"Signed in, but could not verify the Google account address. Try again." = "サインインしましたが、Google アカウントのアドレスを確認できませんでした。もう一度お試しください。";
 "Simple Totals" = "シンプルな合計";
 "Single Ring" = "単一リング";
 "Single Ring Ticks" = "単一リングの目盛り";
@@ -1276,6 +1301,7 @@
 "Visible appears in the overview; Details appears only here; Hidden removes the metric. Drag the handle to reorder." = "「表示」は概要、「詳細」はこのページのみ、「非表示」は表示しません。左のハンドルで並べ替えます。";
 "Vouchers" = "バウチャー";
 "Waffle Share" = "ワッフル比率";
+"Waiting for browser authorization… This page updates automatically once finished." = "ブラウザでの承認を待っています…完了するとこの画面は自動で更新されます。";
 "Waiting for the first update…" = "初回の更新を待っています…";
 "Warning" = "警告";
 "Waterfall from previous to current total. Arrow keys browse sources; Enter or Space opens details." = "前の期間から今回の合計へのウォーターフォール。矢印キーでソースを移動し、Enterキーまたはスペースキーで詳細を開きます。";
@@ -1299,6 +1325,7 @@
 "Your Cursor session has expired. Sign in with Cursor again." = "Cursor のセッションの期限が切れました。Cursor で再ログインしてください。";
 "Your Recorded Usage Over %@ Days" = "%@日間の記録済み使用量";
 "Your account limits, together in one place." = "各アカウントの上限を一か所で確認。";
+"Your browser did not open automatically. Copy the sign-in link below and open it in your browser." = "ブラウザを自動で開けませんでした。下のサインインリンクをコピーしてブラウザで開いてください。";
 "Your session has expired. Sign in with the CLI again." = "セッションの期限が切れました。CLI で再ログインしてください。";
 "Your usage doesn't need a reset yet" = "使用量はまだリセット不要です";
 "Z.ai API key invalid. Check your key at z.ai/manage-apikey/apikey-list." = "Z.ai の API キーが無効です。z.ai/manage-apikey/apikey-list でキーを確認してください。";

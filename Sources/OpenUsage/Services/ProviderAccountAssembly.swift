@@ -26,6 +26,7 @@ struct ProviderAccountAssembly {
     var claudeCards: [ClaudeAccountCard] = []
     var codex = CodexAccountDiscovery()
     var codexCards: [CodexAccountCard] { codex.cards }
+    var antigravityCards: [AntigravityAccountCard] = []
 
     /// `waitsForLoginShell`: true for the menu-bar app (a Finder/Dock launch inherits no shell
     /// exports, so the pass leans on the login-shell layers), false for the one-shot CLI (a terminal
@@ -97,7 +98,9 @@ struct ProviderAccountAssembly {
                                    listDirectories: listCodexHomeDirectories)
             : CodexAccountDiscovery()
         let codexCards = codex.cards
+        let antigravityCards = await makeAntigravityCards(observer: observer, accountsStore: accountsStore)
         var identityKeys = Dictionary(uniqueKeysWithValues: codexCards.map { ($0.id, $0.identity.key) })
+        for card in antigravityCards { identityKeys[card.id] = card.identity.googleID }
         var observations: [ProviderAccountsStore.AccountObservation] = []
 
         let outcomes: [(family: String, outcome: DefaultAccountObserver.Outcome)] = [
@@ -127,7 +130,7 @@ struct ProviderAccountAssembly {
 
         guard families.contains("claude") else {
             accountsStore.reconcile(with: observations)
-            return ProviderAccountAssembly(identityKeysByCard: identityKeys, codex: codex)
+            return ProviderAccountAssembly(identityKeysByCard: identityKeys, codex: codex, antigravityCards: antigravityCards)
         }
 
         let homes = ClaudeHomeDiscovery.discover(observer: observer, listDirectories: listClaudeHomeDirectories)
@@ -161,7 +164,7 @@ struct ProviderAccountAssembly {
 
         if let claudeIdentity = identityKeys["claude"], !claudeIdentity.contains("|"), swapAccounts.isEmpty, homes.isEmpty {
             accountsStore.reconcile(with: observations)
-            return ProviderAccountAssembly(identityKeysByCard: identityKeys, codex: codex)
+            return ProviderAccountAssembly(identityKeysByCard: identityKeys, codex: codex, antigravityCards: antigravityCards)
         }
 
         let desktop = desktop ?? ClaudeDesktopAuthStore(
@@ -294,7 +297,7 @@ struct ProviderAccountAssembly {
             let loginHomes = accountSources.filter { $0.kind == .claudeHome || $0.holdsDefaultSource }.compactMap(\.anchor)
             cards[index].additionalLogDirectories = Array(Set(swapAccounts.map(\.sessionDirectory) + loginHomes)).sorted()
         }
-        return ProviderAccountAssembly(identityKeysByCard: identityKeys, claudeCards: cards, codex: codex)
+        return ProviderAccountAssembly(identityKeysByCard: identityKeys, claudeCards: cards, codex: codex, antigravityCards: antigravityCards)
     }
 
     /// Account labels contain the email followed by optional organization metadata.

@@ -27,7 +27,7 @@ impl Bridge {
         let mut child = command.spawn().map_err(|_| "bridge_unavailable")?;
         Ok(Process { input: child.stdin.take().ok_or("bridge_unavailable")?, output: BufReader::new(child.stdout.take().ok_or("bridge_unavailable")?), child })
     }
-    pub(crate) async fn call(&self, request: Value) -> Result<DesktopState, String> {
+    pub(crate) async fn call_envelope(&self, request: Value) -> Result<(DesktopState, Value), String> {
         let mut holder = self.process.lock().await;
         if holder.is_none() { *holder = Some(Self::spawn().await?); }
         let process = holder.as_mut().unwrap();
@@ -58,8 +58,31 @@ impl Bridge {
         let state: DesktopState = serde_json::from_value(reply["state"].clone()).map_err(|_| "invalid_response")?;
         if !state.validate() { return Err("invalid_response".into()); }
         *self.latest.lock().await = Some(state.clone());
-        Ok(state)
+        Ok((state, reply))
     }
+
+    pub(crate) async fn call(&self, request: Value) -> Result<DesktopState, String> {
+        Ok(self.call_envelope(request).await?.0)
+    }
+
+    pub(crate) fn operations(&self) -> &Mutex<()> {
+        &self.operations
+    }
+}
+
+pub(crate) async fn publish_state(app: &tauri::AppHandle, mut state: DesktopState) -> DesktopState {
+    state.settings.shortcut_available = crate::shortcuts::available(app);
+    crate::shortcuts::restore(app, &state.settings.shortcut);
+    crate::notifications::evaluate(app, &state).await;
+    let _ = app.emit("desktop-state", &state);
+    #[cfg(not(target_os = "linux"))]
+    let tray_result = crate::tray::update(app, &state).map_err(|_| ());
+    #[cfg(target_os = "linux")]
+    let tray_result = crate::linux_tray::update(app, &state).await;
+    if tray_result.is_err() {
+        let _ = app.emit("desktop-error", "tray_failed");
+    }
+    state
 }
 
 #[tauri::command]
@@ -73,22 +96,11 @@ pub async fn desktop_request(app: tauri::AppHandle, request: Value) -> Result<De
     let requested_shortcut=request["value"]["shortcut"].as_str().map(str::to_owned).filter(|_|method=="settings");
     let old_shortcut=app.state::<Bridge>().latest.lock().await.as_ref().map(|s|s.settings.shortcut.clone()).unwrap_or_default();
     if let Some(value)=&requested_shortcut {crate::shortcuts::apply(&app,value)?;}
-    let mut state = match app.state::<Bridge>().call(request).await {
+    let state = match app.state::<Bridge>().call(request).await {
         Ok(state)=>state,
         Err(error)=>{if requested_shortcut.is_some(){crate::shortcuts::restore(&app,&old_shortcut);}return Err(error)}
     };
-    state.settings.shortcut_available=crate::shortcuts::available(&app);
-    crate::shortcuts::restore(&app,&state.settings.shortcut);
-    crate::notifications::evaluate(&app,&state).await;
-    let _ = app.emit("desktop-state", &state);
-    #[cfg(not(target_os="linux"))]
-    let tray_result = crate::tray::update(&app, &state).map_err(|_| ());
-    #[cfg(target_os="linux")]
-    let tray_result = crate::linux_tray::update(&app, &state).await;
-    if tray_result.is_err() {
-        let _ = app.emit("desktop-error", "tray_failed");
-    }
-    Ok(state)
+    Ok(publish_state(&app, state).await)
 }
 
 pub fn start_background(app: tauri::AppHandle) {

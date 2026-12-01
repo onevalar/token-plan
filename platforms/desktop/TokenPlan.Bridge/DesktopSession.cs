@@ -7,6 +7,8 @@ public sealed partial class DesktopSession : IDisposable
     readonly string file;
     Preferences preferences;
     readonly ProviderService service;
+    readonly AntigravityOAuthSession antigravityOAuth;
+    int seenOAuthGeneration;
     readonly System.Collections.Concurrent.ConcurrentDictionary<string, ProviderResult> results = new();
     readonly Dictionary<string, LocalTokenUsage> scanners;
     readonly System.Collections.Concurrent.ConcurrentDictionary<string, TokenTrend> trends = new();
@@ -34,6 +36,7 @@ public sealed partial class DesktopSession : IDisposable
         var claude = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") ?? Path.Combine(home, ".claude");
         service = providerService ?? new(codex, claude);
         service.IsAccountRemoved = a => preferences.IsAccountRemoved(a);
+        antigravityOAuth = new AntigravityOAuthSession(service.AntigravityAccounts, beforeSave: ct => service.SnapshotAntigravitySystemLogin(ct));
         var claudeHomes = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is { Length: > 0 } configured
             ? configured.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             : new[] { claude, Path.Combine(Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") ?? Path.Combine(home, ".config"), "claude") };
@@ -93,6 +96,8 @@ public sealed partial class DesktopSession : IDisposable
                 if (value.GetBoolean()) preferences = preferences.WithEnabled(family, true);
                 break;
             case "remove":
+                if (account != null && account.Id == "antigravity" && !string.IsNullOrEmpty(account.AccountIdentity))
+                    service.AntigravityAccounts.Remove(account.AccountIdentity);
                 if (account != null && Preferences.AccountRemovalKey(account) != null) preferences = preferences.RemoveAccount(account);
                 else preferences = preferences with { AccountVisibility = new(preferences.AccountVisibility) { [id] = false } };
                 addedAccounts.Remove(id); break;
@@ -200,5 +205,74 @@ public sealed partial class DesktopSession : IDisposable
         File.Move(temp, stateFile, true);
         }
     }
-    public void Dispose() => service.Dispose();
+    public async Task<object> ExecuteEnvelope(JsonElement request)
+    {
+        if (antigravityOAuth.CompletedGeneration != seenOAuthGeneration)
+            await ReconcileCompletedOAuth();
+        var method = request.GetProperty("method").GetString();
+        var id = request.TryGetProperty("accountId", out var aid) ? aid.GetString() ?? "" : "";
+        var value = request.TryGetProperty("value", out var v) ? v : default;
+        if (method == "oauthStart")
+        {
+            var targetAccount = id is "" or "antigravity" ? null : results.GetValueOrDefault(id);
+            if (id is not ("" or "antigravity") && (targetAccount == null || targetAccount.Id != "antigravity"))
+                throw new InvalidDataException();
+            var label = value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+            if (label.Length > 120 || label.Any(char.IsControl)) throw new InvalidDataException();
+            var started = antigravityOAuth.Start(label, targetAccount?.AccountIdentity);
+            return new { ok = true, state = Snapshot(), authUrl = started.AuthUrl, sessionId = started.SessionId };
+        }
+        if (method == "oauthPoll")
+        {
+            var sessionId = value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+            if (sessionId.Length is 0 or > 128) throw new InvalidDataException();
+            var polled = antigravityOAuth.Poll(sessionId);
+            if (polled.Status == "completed" && antigravityOAuth.CompletedGeneration != seenOAuthGeneration)
+                await ReconcileCompletedOAuth();
+            var cardId = polled.AccountId != null ? Accounts().FirstOrDefault(a => a.Id == "antigravity" && a.AccountIdentity == polled.AccountId)?.SettingsKey ?? "antigravity" : null;
+            return new { ok = true, state = Snapshot(), oauthStatus = polled.Status, accountId = cardId, oauthError = polled.Error };
+        }
+        if (method == "oauthCancel")
+        {
+            if (value.ValueKind == JsonValueKind.String && value.GetString() is { Length: <= 128 } sid) antigravityOAuth.Cancel(sid);
+            return new { ok = true, state = Snapshot() };
+        }
+        return new { ok = true, state = await Execute(request) };
+    }
+    async Task ReconcileCompletedOAuth()
+    {
+        seenOAuthGeneration = antigravityOAuth.CompletedGeneration;
+        var googleId = antigravityOAuth.LastCompletedGoogleId;
+        var label = antigravityOAuth.LastCompletedLabel ?? "";
+        if (!string.IsNullOrEmpty(googleId))
+        {
+            var removalKey = Preferences.AccountRemovalKey(new("antigravity", "Antigravity", null, null, AccountIdentity: googleId));
+            if (removalKey != null && preferences.RemovedAccounts.Contains(removalKey))
+            {
+                var nextRemoved = new HashSet<string>(preferences.RemovedAccounts); nextRemoved.Remove(removalKey);
+                preferences = preferences with { RemovedAccounts = nextRemoved };
+            }
+        }
+        preferences = preferences.WithEnabled("antigravity", true);
+        await RefreshAccounts(discover: true, family: "antigravity", force: true);
+        if (!string.IsNullOrEmpty(googleId))
+        {
+            var match = Accounts().FirstOrDefault(a => a.Id == "antigravity" && a.AccountIdentity == googleId);
+            if (match != null)
+            {
+                addedAccounts.Add(match.SettingsKey);
+                preferences = preferences with { AccountVisibility = new(preferences.AccountVisibility) { [match.SettingsKey] = true } };
+                if (accountOrder.Count > 0 && !accountOrder.Contains(match.SettingsKey))
+                {
+                    var lastSibling = accountOrder.FindLastIndex(k => k == "antigravity" || k.StartsWith("antigravity:", StringComparison.Ordinal));
+                    if (lastSibling >= 0) accountOrder.Insert(lastSibling + 1, match.SettingsKey);
+                }
+                if (!string.IsNullOrWhiteSpace(label) && string.IsNullOrWhiteSpace(preferences.ProviderNotes.GetValueOrDefault(match.SettingsKey, "")))
+                    preferences = preferences with { ProviderNotes = new(preferences.ProviderNotes) { [match.SettingsKey] = label } };
+            }
+        }
+        preferences.Save(file);
+        Persist();
+    }
+    public void Dispose() { antigravityOAuth.Dispose(); service.Dispose(); }
 }

@@ -5,7 +5,7 @@ export function connectionAction(account:Account):'retry'|'inspect'|'login'|'non
  const error=account.error.toLowerCase();
  if(/rate.limit|too many|throttl|temporarily limit|retry.after|timed out|timeout|network|proxy|dns|connection|tls|ssl/.test(error)&&!error.startsWith('another account is currently connected'))return 'retry';
  if(/permission|could not be read|invalid.*data|invalid.*format|keychain|directory/.test(error)||['unverified','different_account'].includes(account.connection??'')||error.startsWith('account saved.'))return 'inspect';
- if(/session.*expired|unauthorized|not logged in|not signed in|sign in with|log in again|login required|authenticate/.test(error))return 'login';
+ if(/session.*expired|sign-in expired|sign in again|unauthorized|not logged in|not signed in|sign in with|log in again|login required|authenticate/.test(error))return 'login';
  return 'none';
 }
 export function connectionSummary(a:Account):string {

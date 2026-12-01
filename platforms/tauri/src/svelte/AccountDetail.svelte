@@ -15,6 +15,7 @@
  import BenefitMetrics from './accounts/BenefitMetrics.svelte';
  import HomeMetricEditor from './accounts/HomeMetricEditor.svelte';
  import AccountOnboarding from './accounts/AccountOnboarding.svelte';
+ import AntigravityOnboarding from './accounts/AntigravityOnboarding.svelte';
  import type {HomeUsageStylePreference} from './preferences.svelte';
  let {account, usageStylePreference, onSetupChange, focusManagement, editing, onEditing, history, send, t, busy, language, now, remaining, missing, retry, draft, onDraftChange}: {account: Account; usageStylePreference: HomeUsageStylePreference; onSetupChange: () => Promise<void>; focusManagement?: boolean; editing: boolean; onEditing: (editing: boolean) => void; history: (range: string) => void; send: Send; t: Copy; busy: boolean; language: string; now: number; remaining: boolean; missing: string; retry: (id: string) => void; draft: AccountDraft; onDraftChange: (patch: AccountDraft) => void} = $props();
  const tr = (s: string) => providerText(s, language);
@@ -38,6 +39,7 @@
 <div bind:this={root} class="account-detail" data-provider={account.family} style={theme}>
  {#if account.email || account.plan}<div class="detail-identity">{#if account.email}<span>{account.email}</span>{/if}{#if account.plan}<span class="plan-tag">{account.plan}</span>{/if}</div>{/if}
  {#if !editing && ['inspect', 'login'].includes(connectionAction(account)) && ['claude', 'codex'].includes(account.family)}<AccountOnboarding {onSetupChange} {send} {busy} {language} family={account.family} loginDirectories={account.loginDirectories} targetId={account.id}/>{/if}
+ {#if !editing && ['inspect', 'login'].includes(connectionAction(account)) && account.family === 'antigravity'}<AntigravityOnboarding {send} {busy} {language} targetId={account.id}/>{/if}
  {#if editing}<HomeMetricEditor {usageStylePreference} {account} {send} {t} {busy} {language}/>
  {:else}<div>
   {#if account.error}<div class="notice-block detail-notice"><p role="status" class="inline-error">{tr(account.error)}</p>{#if nextStep}<Button size="sm" variant="secondary" class="notice-action" disabled={busy} onclick={nextStep.run}>{tr(nextStep.label)}</Button>{/if}</div>{:else if account.warning}<p role="status" class="group-description">{tr(account.warning)}</p>{/if}

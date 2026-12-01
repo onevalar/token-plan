@@ -10,6 +10,7 @@
  import type {AccountSetup} from './preferences.svelte';
  import {createChange} from './settings/change.svelte';
  import AccountOnboarding from './accounts/AccountOnboarding.svelte';
+ import AntigravityOnboarding from './accounts/AntigravityOnboarding.svelte';
  let {state: desktopState, send, t, busy, language, open, complete, setup, onSetupChange}: {state: DesktopState; send: Send; t: Copy; busy: boolean; language: string; open: (id: string) => void; complete: (name: string) => void; setup?: AccountSetup; onSetupChange: () => Promise<void>} = $props();
  const tr = (s: string) => providerText(s, language);
  let search = $state(''), family = $state<string | null>(untrack(() => setup?.provider ?? null));
@@ -35,5 +36,6 @@
   <div class="configured-accounts">{#each found as a (a.id)}<div class="configured-account"><span class="account-entry"><ProviderLogo family={a.family}/><span class="record-label">{a.name}<small>{hint(a)}</small></span></span><Button size="sm" variant="secondary" {disabled} aria-label={`${tr(a.apiKey ? 'Set Up' : 'Add')} ${label(a)}`} onclick={() => void add(a)}>{tr(a.apiKey ? 'Set Up' : 'Add')}</Button></div>{/each}</div>
   {#if !found.length}<p class="group-description">{tr('Existing accounts are in Subscription Management, including accounts hidden from Home.')}</p>{/if}
   {#if ['claude', 'codex'].includes(selected.family)}{#key selected.family}<AccountOnboarding setup={setup?.provider === selected.family ? setup : undefined} {onSetupChange} family={selected.family} {send} busy={disabled} {language} onConnected={accounts => { const added = accounts[0]; if (added) complete(label(added)); }}/>{/key}{/if}
+  {#if selected.family === 'antigravity'}<AntigravityOnboarding {send} busy={disabled} {language} onConnected={added => complete(label(added))}/>{/if}
  {/if}
 </div>

@@ -22,6 +22,26 @@ export async function mockDesktop(page:Page,language='zh-Hans',cloud=false,data:
     }
     if(command==='account_setup_remove'){const rows=JSON.parse(localStorage.getItem('fixture.setups')??'[]');localStorage.setItem('fixture.setups',JSON.stringify(rows.filter((r:any)=>r.id!==args.id)));return;}
     if(command==='account_login'){((window as any).__loginProviders??=[]).push(args.provider);((window as any).__loginDirectories??=[]).push(args.directory);return {command:`env ${args.provider==='claude'?'CLAUDE_CONFIG_DIR':'CODEX_HOME'}=${args.directory} ${args.provider} ${args.provider==='claude'?'auth ':''}login`,directory:args.directory,opened:true};}
+    if(command==='antigravity_oauth_start'){((window as any).__oauthStarts??=[]).push(args);const sessionId=`oauth-${++sequence}`;(window as any).__activeOAuth={sessionId,label:args.label??'',targetId:args.targetId};return {sessionId,url:`https://accounts.google.com/o/oauth2/v2/auth?state=${sessionId}`,opened:(window as any).__oauthBrowserOpened??true};}
+    if(command==='antigravity_oauth_reopen'){((window as any).__oauthReopens??=[]).push(args.url);return true;}
+    if(command==='antigravity_oauth_cancel'){((window as any).__oauthCancels??=[]).push(args.sessionId);(window as any).__activeOAuth=null;return;}
+    if(command==='antigravity_oauth_poll'){
+     const next=(window as any).__oauthNextPoll;
+     if(!next||next.status==='pending')return {status:'pending',state:structuredClone(state)};
+     if(next.status==='completed'&&next.account){
+      const existing=state.accounts.findIndex((a:any)=>a.id===next.account.id);
+      if(existing>=0)state.accounts[existing]=next.account;
+      else{
+       const lastSibling=state.accounts.findLastIndex((a:any)=>a.family===next.account.family);
+       if(lastSibling>=0)state.accounts.splice(lastSibling+1,0,next.account);
+       else state.accounts.push(next.account);
+      }
+      (window as any).__oauthNextPoll=null;
+      return {status:'completed',accountId:next.account.id,state:structuredClone(state)};
+     }
+     (window as any).__oauthNextPoll=null;
+     return {status:'failed',error:next.error??'Google sign-in was canceled in the browser.',state:structuredClone(state)};
+    }
     if(command==='account_directory'){((window as any).__directories??=[]).push(args);if(args.directory==='invalid')throw 'invalid_directory';return;}
     if(command==='open_link'){((window as any).__openedLinks??=[]).push(args.url);return;}
     if(command==='hide'){(window as any).__panelHides=((window as any).__panelHides??0)+1;return;}

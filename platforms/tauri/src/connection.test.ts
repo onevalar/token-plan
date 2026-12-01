@@ -9,6 +9,7 @@ describe('account connection diagnosis',()=>{
  });
  it('distinguishes identity, authorized login and usage success',()=>{
   expect(connectionAction(account('Your session has expired. Sign in with the CLI again.'))).toBe('login');
+  expect(connectionAction(account('Google sign-in expired for this Antigravity account. Sign in again to refresh.'))).toBe('login');
   expect(connectionAction(account('','unverified'))).toBe('inspect');
   expect(connectionSummary(account('','different_account'))).toBe('Another account is connected.');
   expect(connectionSummary(account())).toBe('Account identified. Enable it and refresh to load usage.');
