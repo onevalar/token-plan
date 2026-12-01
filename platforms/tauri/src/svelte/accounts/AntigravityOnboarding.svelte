@@ -89,22 +89,22 @@
 </script>
 
 <section class="account-onboarding" aria-label={tr('Connect Account')}>
- <p class="group-description">{tr(targetId ? 'Sign in to this Google account in your browser to restore quota updates.' : 'Sign in with a Google account in your browser to track it alongside your current login. Your active Antigravity session stays unchanged.')}</p>
+ <p class="group-description">{tr(targetId ? 'Reauthorize this account in your browser.' : 'Sign in via browser without affecting your current login.')}</p>
  {#if !targetId && !session}<InputField label={tr('Account Note (Optional)')} value={label} maxlength={120} {disabled} oninput={e => { label = e.currentTarget.value; }}/>{/if}
  {#if !session}
   <div class="onboarding-actions">
-   <Button size="sm" variant="secondary" {disabled} aria-busy={pending} onclick={() => void startSignIn()}>{tr(targetId ? 'Sign In with Google in Browser' : 'Add Google Account in Browser')}</Button>
+   <Button size="sm" variant="secondary" {disabled} aria-busy={pending} onclick={() => void startSignIn()}>{tr(targetId ? 'Sign In Again with Google' : 'Sign In with Google')}</Button>
   </div>
  {:else}
   <ol class="login-steps">
    <li>
-    <span>{tr(session.opened ? 'Choose your Google account in the browser window that opened and grant access.' : 'Your browser did not open automatically. Copy the sign-in link below and open it in your browser.')}</span>
+    <span>{tr(session.opened ? 'Select a Google account in your browser to authorize.' : 'Browser did not open. Copy the link below to sign in.')}</span>
     <div class="onboarding-actions">
-     <Button size="sm" variant="ghost" {disabled} onclick={() => void navigator.clipboard.writeText(session!.url).then(() => { copied = true; })}>{#if copied}<Check size={14}/>{tr('Copied')}{:else}{tr('Copy Sign-In Link')}{/if}</Button>
-     <Button size="sm" variant="ghost" {disabled} onclick={() => void reopenBrowser()}>{tr('Reopen Browser')}</Button>
+     <Button size="sm" variant="ghost" {disabled} onclick={() => void navigator.clipboard.writeText(session!.url).then(() => { copied = true; })}>{#if copied}<Check size={14}/>{tr('Copied')}{:else}{tr('Copy Link')}{/if}</Button>
+     <Button size="sm" variant="ghost" {disabled} onclick={() => void reopenBrowser()}>{tr('Reopen')}</Button>
      <Button size="sm" variant="ghost" {disabled} onclick={() => void cancelSignIn()}>{tr('Cancel')}</Button>
     </div>
-    <small>{tr('Waiting for browser authorization… This page updates automatically once finished.')}</small>
+    <small>{tr('Waiting for authorization… updates automatically.')}</small>
    </li>
   </ol>
  {/if}

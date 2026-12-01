@@ -102,7 +102,6 @@
 "Actual samples only; gaps and resets are not connected." = "僅顯示實際採樣；缺口與重置之間不連線。";
 "Add" = "加入";
 "Add Account" = "新增帳號";
-"Add Google Account in Browser" = "在瀏覽器中登入新 Google 帳號";
 "Add Note" = "新增備註";
 "Add Service" = "新增服務";
 "Add Service Login" = "新增服務登入";
@@ -181,6 +180,7 @@
 "Blended cost per megatoken %@ across %lld providers" = "%2$lld 個服務商的每百萬 token 綜合費用 %1$@";
 "Blue" = "藍色";
 "Border Progress" = "環繞邊框";
+"Browser did not open. Copy the link below to sign in." = "瀏覽器未自動開啟，請複製連結前往登入。";
 "Cache Read" = "快取讀取";
 "Cache Write" = "快取寫入";
 "Cancel" = "取消";
@@ -225,7 +225,6 @@
 "Choose which accounts appear in your overview and refresh automatically." = "選擇在概覽中顯示並自動重新整理的帳號。";
 "Choose which accounts appear on Home. Hidden accounts stay in this list." = "選擇在首頁顯示的帳號。關閉顯示後，帳號仍保留在這裡。";
 "Choose which accounts appear on Home. The same order is used in the menu bar." = "選擇要在首頁顯示的帳號。選單列也依這裡的順序排列。";
-"Choose your Google account in the browser window that opened and grant access." = "請在已開啟的瀏覽器視窗中選擇要監控的 Google 帳號並完成授權。";
 "Claude Code logs on this device. Includes logs from different sign-ins, not the current account's complete usage." = "統計本機 Claude Code 日誌，包含不同登入留下的記錄，並非目前帳號的全部用量。";
 "Claude Desktop login couldn't be read. Open Claude Desktop, then try again." = "無法讀取 Claude Desktop 的登入資訊。請開啟 Claude Desktop 後再試。";
 "Claude Desktop login found. Refresh once and choose Always Allow to connect it." = "發現 Claude Desktop 登入資訊。重新整理一次並選擇「永遠允許」即可連接。";
@@ -279,9 +278,9 @@
 "Copilot usage data is unavailable for this account." = "此帳號無法取得 Copilot 用量資料。";
 "Copilot usage request failed (HTTP %lld). Try again later." = "Copilot 用量請求失敗（HTTP %lld），請稍後再試。";
 "Copilot usage response invalid. Try again later." = "Copilot 用量回應無效，請稍後再試。";
+"Copy Link" = "複製連結";
 "Copy Log Path" = "拷貝記錄檔路徑";
 "Copy Login Command" = "複製登入命令";
-"Copy Sign-In Link" = "複製登入連結";
 "Cost" = "費用";
 "Cost Estimates" = "費用估算";
 "Cost Not Recorded" = "費用未記錄";
@@ -879,6 +878,7 @@
 "Reading local token logs…" = "正在讀取本機 Token 日誌…";
 "Reads existing logins on this device. Credentials are never copied or synced." = "讀取本機的現有登入，憑證不會被複製或同步。";
 "Reads organization-wide API usage and costs. Requires an organization Admin key; a model API key is not sufficient." = "讀取整個組織的 API 用量與費用。需要組織 Admin 金鑰，普通模型 API 金鑰不適用。";
+"Reauthorize this account in your browser." = "請在瀏覽器中重新授權此帳號。";
 "Recalculating Estimates…" = "正在重新計算估算…";
 "Receive pre-release builds before they ship to everyone" = "在正式發布前搶先收到預發布版本";
 "Record Shortcut" = "錄製快速鍵";
@@ -935,7 +935,7 @@
 "Remove?" = "確認移除？";
 "Removed from menu bar" = "已從選單列移除";
 "Removing…" = "正在移除…";
-"Reopen Browser" = "重新開啟瀏覽器";
+"Reopen" = "重新開啟";
 "Reopen Terminal" = "重新開啟終端機";
 "Reorder" = "排序";
 "Replace Key" = "更換金鑰";
@@ -1009,6 +1009,7 @@
 "Search Services" = "搜尋服務";
 "Segmented Bar" = "分段額度條";
 "Segmented Battery" = "分格電池";
+"Select a Google account in your browser to authorize." = "請在瀏覽器中選擇 Google 帳號並完成授權。";
 "Selected accounts appear as live system tray indicators. Each value uses its own icon in percentage mode. Your desktop controls icon spacing, order and overflow." = "選取的帳號會在系統匣中即時顯示用量。百分比模式下，每項數值分開顯示。圖示間距、排列和收合由桌面系統控制。";
 "Service Configuration" = "服務設定";
 "Services & Subscriptions" = "服務與訂閱";
@@ -1049,14 +1050,14 @@
 "Side Dials" = "側邊錶盤";
 "Side-by-Side Columns" = "並排直條";
 "Sign In Again" = "重新登入";
+"Sign In Again with Google" = "重新登入 Google 帳號";
 "Sign In to Another Account" = "登入新帳號";
-"Sign In with Google in Browser" = "在瀏覽器中重新登入 Google 帳號";
+"Sign In with Google" = "瀏覽器登入 Google 帳號";
 "Sign in to GitHub Copilot in your editor, or run gh auth login, and try again." = "請在編輯器中登入 GitHub Copilot，或執行 gh auth login 後再試。";
 "Sign in to the provider's app or CLI, then restart TokenPlan to detect it. API keys can be entered in the service's settings." = "先在服務應用或命令列工具登入，再重新啟動 TokenPlan 偵測。API 金鑰可在對應服務的設定中填寫。";
-"Sign in to this Google account in your browser to restore quota updates." = "請在瀏覽器中重新登入此 Google 帳號，以恢復額度更新。";
+"Sign in via browser without affecting your current login." = "透過瀏覽器授權登入，不影響目前帳號。";
 "Sign in with Antigravity, then refresh." = "請在 Antigravity 登入後重新整理。";
 "Sign in with Claude Code, then refresh." = "請先在 Claude Code 中登入，再重新整理。";
-"Sign in with a Google account in your browser to track it alongside your current login. Your active Antigravity session stays unchanged." = "在瀏覽器中登入另一個 Google 帳號即可並排監控用量，不會影響你目前正在使用的 Antigravity 登入狀態。";
 "Sign in with the Codex CLI, then refresh." = "請先在 Codex CLI 中登入，再重新整理。";
 "Sign in with the Cursor desktop app, then refresh." = "請先在 Cursor 桌面應用程式中登入，再重新整理。";
 "Sign-In Canceled" = "登入已取消";
@@ -1301,7 +1302,7 @@
 "Visible appears in the overview; Details appears only here; Hidden removes the metric. Drag the handle to reorder." = "「顯示」放在首頁，「詳情」僅在詳情頁顯示，「隱藏」則不顯示。拖動左側把手可排序。";
 "Vouchers" = "代金券";
 "Waffle Share" = "百格占比";
-"Waiting for browser authorization… This page updates automatically once finished." = "正在等待瀏覽器授權完成……授權成功後本頁會自動跳轉。";
+"Waiting for authorization… updates automatically." = "等待授權中，完成後自動返回。";
 "Waiting for the first update…" = "等待首次更新…";
 "Warning" = "警告";
 "Waterfall from previous to current total. Arrow keys browse sources; Enter or Space opens details." = "從上期到本期總值的瀑布圖。用方向鍵瀏覽來源；按 Enter 或空白鍵查看詳情。";
@@ -1325,7 +1326,6 @@
 "Your Cursor session has expired. Sign in with Cursor again." = "Cursor 登入已失效，請在 Cursor 中重新登入。";
 "Your Recorded Usage Over %@ Days" = "你在 %@ 天內記錄的用量";
 "Your account limits, together in one place." = "在一處查看各個帳號的額度。";
-"Your browser did not open automatically. Copy the sign-in link below and open it in your browser." = "未能自動開啟瀏覽器，請複製下方的登入連結並在你的瀏覽器中開啟。";
 "Your session has expired. Sign in with the CLI again." = "登入已失效，請在 CLI 中重新登入。";
 "Your usage doesn't need a reset yet" = "你的用量還不需要重置";
 "Z.ai API key invalid. Check your key at z.ai/manage-apikey/apikey-list." = "Z.ai 的 API 金鑰無效。請到 z.ai/manage-apikey/apikey-list 檢查你的金鑰。";

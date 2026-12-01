@@ -102,7 +102,6 @@
 "Actual samples only; gaps and resets are not connected." = "실제 관측만 표시하며 누락과 초기화 구간은 연결하지 않습니다.";
 "Add" = "추가";
 "Add Account" = "계정 추가";
-"Add Google Account in Browser" = "브라우저에서 Google 계정 추가";
 "Add Note" = "메모 추가";
 "Add Service" = "서비스 추가";
 "Add Service Login" = "서비스 로그인 추가";
@@ -181,6 +180,7 @@
 "Blended cost per megatoken %@ across %lld providers" = "제공업체 %2$lld곳의 백만 토큰당 평균 비용 %1$@";
 "Blue" = "파랑";
 "Border Progress" = "테두리 진행";
+"Browser did not open. Copy the link below to sign in." = "브라우저가 열리지 않으면 링크를 복사해 여세요.";
 "Cache Read" = "캐시 읽기";
 "Cache Write" = "캐시 쓰기";
 "Cancel" = "취소";
@@ -225,7 +225,6 @@
 "Choose which accounts appear in your overview and refresh automatically." = "개요에 표시하고 자동으로 새로고침할 계정을 선택하세요.";
 "Choose which accounts appear on Home. Hidden accounts stay in this list." = "홈에 표시할 계정을 선택하세요. 숨긴 계정도 이 목록에 남습니다.";
 "Choose which accounts appear on Home. The same order is used in the menu bar." = "홈에 표시할 계정을 선택하세요. 메뉴 막대도 이 순서를 따릅니다.";
-"Choose your Google account in the browser window that opened and grant access." = "열린 브라우저 창에서 Google 계정을 선택하고 권한을 허용하세요.";
 "Claude Code logs on this device. Includes logs from different sign-ins, not the current account's complete usage." = "이 기기의 Claude Code 로그를 집계합니다. 다른 로그인 때의 기록도 포함되며 현재 계정의 전체 사용량은 아닙니다.";
 "Claude Desktop login couldn't be read. Open Claude Desktop, then try again." = "Claude Desktop 로그인 정보를 읽을 수 없습니다. Claude Desktop을 연 뒤 다시 시도하세요.";
 "Claude Desktop login found. Refresh once and choose Always Allow to connect it." = "Claude Desktop 로그인을 찾았습니다. 한 번 새로고침하고 '항상 허용'을 선택하면 연결됩니다.";
@@ -279,9 +278,9 @@
 "Copilot usage data is unavailable for this account." = "이 계정에서는 Copilot 사용량 데이터를 사용할 수 없습니다.";
 "Copilot usage request failed (HTTP %lld). Try again later." = "Copilot 사용량 요청 실패 (HTTP %lld). 나중에 다시 시도하세요.";
 "Copilot usage response invalid. Try again later." = "Copilot 사용량 응답이 올바르지 않습니다. 나중에 다시 시도하세요.";
+"Copy Link" = "링크 복사";
 "Copy Log Path" = "로그 경로 복사";
 "Copy Login Command" = "로그인 명령 복사";
-"Copy Sign-In Link" = "로그인 링크 복사";
 "Cost" = "비용";
 "Cost Estimates" = "비용 추정";
 "Cost Not Recorded" = "비용 기록 없음";
@@ -879,6 +878,7 @@
 "Reading local token logs…" = "로컬 토큰 로그를 읽는 중…";
 "Reads existing logins on this device. Credentials are never copied or synced." = "이 기기의 기존 로그인을 읽습니다. 자격 증명은 복사하거나 동기화하지 않습니다.";
 "Reads organization-wide API usage and costs. Requires an organization Admin key; a model API key is not sufficient." = "조직 전체의 API 사용량과 비용을 읽습니다. 일반 모델 API 키가 아닌 조직 Admin 키가 필요합니다.";
+"Reauthorize this account in your browser." = "브라우저에서 이 계정을 다시 인증하세요.";
 "Recalculating Estimates…" = "추정치 다시 계산 중…";
 "Receive pre-release builds before they ship to everyone" = "정식 배포 전에 사전 출시 빌드를 받습니다";
 "Record Shortcut" = "단축키 기록";
@@ -935,7 +935,7 @@
 "Remove?" = "제거할까요?";
 "Removed from menu bar" = "메뉴 막대에서 제거됨";
 "Removing…" = "제거 중…";
-"Reopen Browser" = "브라우저 다시 열기";
+"Reopen" = "다시 열기";
 "Reopen Terminal" = "터미널 다시 열기";
 "Reorder" = "순서 변경";
 "Replace Key" = "키 변경";
@@ -1009,6 +1009,7 @@
 "Search Services" = "서비스 검색";
 "Segmented Bar" = "분할 막대";
 "Segmented Battery" = "분할 배터리";
+"Select a Google account in your browser to authorize." = "브라우저에서 Google 계정을 선택해 인증하세요.";
 "Selected accounts appear as live system tray indicators. Each value uses its own icon in percentage mode. Your desktop controls icon spacing, order and overflow." = "선택한 계정의 사용량이 시스템 트레이에 실시간으로 표시됩니다. 백분율 모드에서는 각 값이 별도 아이콘으로 표시됩니다. 간격, 순서 및 숨김은 데스크톱에서 제어합니다.";
 "Service Configuration" = "서비스 설정";
 "Services & Subscriptions" = "서비스 및 구독";
@@ -1049,14 +1050,14 @@
 "Side Dials" = "측면 계기판";
 "Side-by-Side Columns" = "나란한 막대";
 "Sign In Again" = "다시 로그인";
+"Sign In Again with Google" = "Google로 다시 로그인";
 "Sign In to Another Account" = "새 계정 로그인";
-"Sign In with Google in Browser" = "브라우저에서 Google로 로그인";
+"Sign In with Google" = "Google로 로그인";
 "Sign in to GitHub Copilot in your editor, or run gh auth login, and try again." = "편집기에서 GitHub Copilot에 로그인하거나 gh auth login을 실행한 뒤 다시 시도하세요.";
 "Sign in to the provider's app or CLI, then restart TokenPlan to detect it. API keys can be entered in the service's settings." = "서비스 앱이나 CLI에서 로그인한 후 TokenPlan을 다시 시작해 감지하세요. API 키는 해당 서비스 설정에 입력할 수 있습니다.";
-"Sign in to this Google account in your browser to restore quota updates." = "할당량 업데이트를 복구하려면 브라우저에서 이 Google 계정으로 로그인하세요.";
+"Sign in via browser without affecting your current login." = "브라우저에서 인증하며 현재 로그인에는 영향을 주지 않습니다.";
 "Sign in with Antigravity, then refresh." = "Antigravity에 로그인한 후 새로 고침하세요.";
 "Sign in with Claude Code, then refresh." = "Claude Code에 로그인한 후 새로고침하세요.";
-"Sign in with a Google account in your browser to track it alongside your current login. Your active Antigravity session stays unchanged." = "브라우저에서 다른 Google 계정으로 로그인하면 현재 Antigravity 세션을 유지한 채 나란히 사용량을 추적할 수 있습니다.";
 "Sign in with the Codex CLI, then refresh." = "Codex CLI에 로그인한 후 새로고침하세요.";
 "Sign in with the Cursor desktop app, then refresh." = "Cursor 데스크톱 앱에 로그인한 후 새로고침하세요.";
 "Sign-In Canceled" = "로그인이 취소되었습니다";
@@ -1301,7 +1302,7 @@
 "Visible appears in the overview; Details appears only here; Hidden removes the metric. Drag the handle to reorder." = "표시는 개요에, 상세는 이 페이지에만 표시하며 숨김은 표시하지 않습니다. 왼쪽 핸들로 순서를 바꾸세요.";
 "Vouchers" = "바우처";
 "Waffle Share" = "와플 비율";
-"Waiting for browser authorization… This page updates automatically once finished." = "브라우저 인증을 기다리는 중… 완료되면 이 화면이 자동으로 업데이트됩니다.";
+"Waiting for authorization… updates automatically." = "인증 대기 중… 완료되면 자동으로 돌아갑니다.";
 "Waiting for the first update…" = "첫 업데이트 대기 중…";
 "Warning" = "경고";
 "Waterfall from previous to current total. Arrow keys browse sources; Enter or Space opens details." = "이전 합계에서 현재 합계로 이어지는 폭포 차트. 방향키로 소스를 탐색하고 Enter 또는 스페이스 키로 상세 정보를 엽니다.";
@@ -1325,7 +1326,6 @@
 "Your Cursor session has expired. Sign in with Cursor again." = "Cursor 세션이 만료되었습니다. Cursor에서 다시 로그인하세요.";
 "Your Recorded Usage Over %@ Days" = "%@일간 기록된 사용량";
 "Your account limits, together in one place." = "모든 계정의 한도를 한곳에서 확인하세요.";
-"Your browser did not open automatically. Copy the sign-in link below and open it in your browser." = "브라우저가 자동으로 열리지 않았습니다. 아래 로그인 링크를 복사해 브라우저에서 여세요.";
 "Your session has expired. Sign in with the CLI again." = "세션이 만료되었습니다. CLI에서 다시 로그인하세요.";
 "Your usage doesn't need a reset yet" = "사용량은 아직 초기화할 필요가 없습니다";
 "Z.ai API key invalid. Check your key at z.ai/manage-apikey/apikey-list." = "Z.ai API 키가 올바르지 않습니다. z.ai/manage-apikey/apikey-list에서 키를 확인하세요.";

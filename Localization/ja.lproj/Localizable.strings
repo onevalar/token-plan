@@ -102,7 +102,6 @@
 "Actual samples only; gaps and resets are not connected." = "実際の観測のみ表示し、欠落やリセットをまたいで接続しません。";
 "Add" = "追加";
 "Add Account" = "アカウントを追加";
-"Add Google Account in Browser" = "ブラウザで Google アカウントを追加";
 "Add Note" = "メモを追加";
 "Add Service" = "サービスを追加";
 "Add Service Login" = "サービスのログインを追加";
@@ -181,6 +180,7 @@
 "Blended cost per megatoken %@ across %lld providers" = "%2$lld 社のプロバイダーの百万トークンあたり平均コスト %1$@";
 "Blue" = "青";
 "Border Progress" = "枠線の進捗";
+"Browser did not open. Copy the link below to sign in." = "ブラウザが開かない場合はリンクをコピーして開いてください。";
 "Cache Read" = "キャッシュ読み取り";
 "Cache Write" = "キャッシュ書き込み";
 "Cancel" = "キャンセル";
@@ -225,7 +225,6 @@
 "Choose which accounts appear in your overview and refresh automatically." = "概要に表示し、自動更新するアカウントを選びます。";
 "Choose which accounts appear on Home. Hidden accounts stay in this list." = "ホームに表示するアカウントを選びます。非表示にしても、この一覧に残ります。";
 "Choose which accounts appear on Home. The same order is used in the menu bar." = "ホームに表示するアカウントを選びます。メニューバーもこの順序で並びます。";
-"Choose your Google account in the browser window that opened and grant access." = "開いたブラウザのウィンドウで Google アカウントを選び、アクセスを許可してください。";
 "Claude Code logs on this device. Includes logs from different sign-ins, not the current account's complete usage." = "この端末の Claude Code ログを集計します。別のログイン時の記録も含み、現在のアカウント全体の使用量ではありません。";
 "Claude Desktop login couldn't be read. Open Claude Desktop, then try again." = "Claude Desktop のログイン情報を読み取れません。Claude Desktop を開いてからもう一度お試しください。";
 "Claude Desktop login found. Refresh once and choose Always Allow to connect it." = "Claude Desktop のログインが見つかりました。一度更新して「常に許可」を選ぶと接続できます。";
@@ -279,9 +278,9 @@
 "Copilot usage data is unavailable for this account." = "このアカウントでは Copilot の使用量データを取得できません。";
 "Copilot usage request failed (HTTP %lld). Try again later." = "Copilot の使用量リクエストに失敗しました（HTTP %lld）。後でもう一度お試しください。";
 "Copilot usage response invalid. Try again later." = "Copilot の使用量の応答が無効です。後でもう一度お試しください。";
+"Copy Link" = "リンクをコピー";
 "Copy Log Path" = "ログのパスをコピー";
 "Copy Login Command" = "ログインコマンドをコピー";
-"Copy Sign-In Link" = "サインインリンクをコピー";
 "Cost" = "コスト";
 "Cost Estimates" = "コスト見積もり";
 "Cost Not Recorded" = "費用は未記録";
@@ -879,6 +878,7 @@
 "Reading local token logs…" = "ローカルのトークンログを読み取り中…";
 "Reads existing logins on this device. Credentials are never copied or synced." = "この端末の既存ログインを読み取ります。認証情報のコピーや同期は行いません。";
 "Reads organization-wide API usage and costs. Requires an organization Admin key; a model API key is not sufficient." = "組織全体の API 使用量と費用を読み取ります。通常のモデル API キーではなく、組織の Admin キーが必要です。";
+"Reauthorize this account in your browser." = "ブラウザでこのアカウントを再認証してください。";
 "Recalculating Estimates…" = "見積もりを再計算中…";
 "Receive pre-release builds before they ship to everyone" = "一般公開前のプレリリース版を受け取ります";
 "Record Shortcut" = "ショートカットを記録";
@@ -935,7 +935,7 @@
 "Remove?" = "削除しますか？";
 "Removed from menu bar" = "メニューバーから削除しました";
 "Removing…" = "削除中…";
-"Reopen Browser" = "ブラウザをもう一度開く";
+"Reopen" = "もう一度開く";
 "Reopen Terminal" = "ターミナルを再度開く";
 "Reorder" = "並べ替え";
 "Replace Key" = "キーを変更";
@@ -1009,6 +1009,7 @@
 "Search Services" = "サービスを検索";
 "Segmented Bar" = "分割バー";
 "Segmented Battery" = "分割バッテリー";
+"Select a Google account in your browser to authorize." = "ブラウザで Google アカウントを選んで承認してください。";
 "Selected accounts appear as live system tray indicators. Each value uses its own icon in percentage mode. Your desktop controls icon spacing, order and overflow." = "選択したアカウントの使用量をシステムトレイに表示します。割合モードでは各値を別のアイコンに表示します。間隔・並び順・折りたたみはデスクトップが制御します。";
 "Service Configuration" = "サービス設定";
 "Services & Subscriptions" = "サービスと契約";
@@ -1049,14 +1050,14 @@
 "Side Dials" = "サイドメーター";
 "Side-by-Side Columns" = "縦棒の並列";
 "Sign In Again" = "再度サインイン";
+"Sign In Again with Google" = "Google で再サインイン";
 "Sign In to Another Account" = "別のアカウントにログイン";
-"Sign In with Google in Browser" = "ブラウザで Google にサインイン";
+"Sign In with Google" = "Google でサインイン";
 "Sign in to GitHub Copilot in your editor, or run gh auth login, and try again." = "エディタで GitHub Copilot にサインインするか、gh auth login を実行してからもう一度お試しください。";
 "Sign in to the provider's app or CLI, then restart TokenPlan to detect it. API keys can be entered in the service's settings." = "サービスのアプリやCLIでログインし、TokenPlanを再起動して検出します。APIキーは該当サービスの設定で入力できます。";
-"Sign in to this Google account in your browser to restore quota updates." = "ブラウザでこの Google アカウントにサインインして、上限の更新を再開してください。";
+"Sign in via browser without affecting your current login." = "ブラウザで認証します。現在のログインには影響しません。";
 "Sign in with Antigravity, then refresh." = "Antigravity にログインして更新してください。";
 "Sign in with Claude Code, then refresh." = "Claude Code でログインしてから更新してください。";
-"Sign in with a Google account in your browser to track it alongside your current login. Your active Antigravity session stays unchanged." = "ブラウザで別の Google アカウントにサインインすると、現在の Antigravity セッションを変えずに並べて使用状況を追跡できます。";
 "Sign in with the Codex CLI, then refresh." = "Codex CLI でログインしてから更新してください。";
 "Sign in with the Cursor desktop app, then refresh." = "Cursor デスクトップアプリでログインしてから更新してください。";
 "Sign-In Canceled" = "サインインをキャンセルしました";
@@ -1301,7 +1302,7 @@
 "Visible appears in the overview; Details appears only here; Hidden removes the metric. Drag the handle to reorder." = "「表示」は概要、「詳細」はこのページのみ、「非表示」は表示しません。左のハンドルで並べ替えます。";
 "Vouchers" = "バウチャー";
 "Waffle Share" = "ワッフル比率";
-"Waiting for browser authorization… This page updates automatically once finished." = "ブラウザでの承認を待っています…完了するとこの画面は自動で更新されます。";
+"Waiting for authorization… updates automatically." = "承認待ち…完了すると自動で戻ります。";
 "Waiting for the first update…" = "初回の更新を待っています…";
 "Warning" = "警告";
 "Waterfall from previous to current total. Arrow keys browse sources; Enter or Space opens details." = "前の期間から今回の合計へのウォーターフォール。矢印キーでソースを移動し、Enterキーまたはスペースキーで詳細を開きます。";
@@ -1325,7 +1326,6 @@
 "Your Cursor session has expired. Sign in with Cursor again." = "Cursor のセッションの期限が切れました。Cursor で再ログインしてください。";
 "Your Recorded Usage Over %@ Days" = "%@日間の記録済み使用量";
 "Your account limits, together in one place." = "各アカウントの上限を一か所で確認。";
-"Your browser did not open automatically. Copy the sign-in link below and open it in your browser." = "ブラウザを自動で開けませんでした。下のサインインリンクをコピーしてブラウザで開いてください。";
 "Your session has expired. Sign in with the CLI again." = "セッションの期限が切れました。CLI で再ログインしてください。";
 "Your usage doesn't need a reset yet" = "使用量はまだリセット不要です";
 "Z.ai API key invalid. Check your key at z.ai/manage-apikey/apikey-list." = "Z.ai の API キーが無効です。z.ai/manage-apikey/apikey-list でキーを確認してください。";

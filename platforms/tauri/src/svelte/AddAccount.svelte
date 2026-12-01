@@ -34,7 +34,7 @@
  {:else}
   <div class="section-heading"><h2><ProviderLogo family={selected.family}/> {selected.name}</h2><Button size="sm" variant="ghost" {disabled} onclick={() => { family = null; }}>{tr('Change Service')}</Button></div>
   <div class="configured-accounts">{#each found as a (a.id)}<div class="configured-account"><span class="account-entry"><ProviderLogo family={a.family}/><span class="record-label">{a.name}<small>{hint(a)}</small></span></span><Button size="sm" variant="secondary" {disabled} aria-label={`${tr(a.apiKey ? 'Set Up' : 'Add')} ${label(a)}`} onclick={() => void add(a)}>{tr(a.apiKey ? 'Set Up' : 'Add')}</Button></div>{/each}</div>
-  {#if !found.length}<p class="group-description">{tr('Existing accounts are in Subscription Management, including accounts hidden from Home.')}</p>{/if}
+  {#if !found.length && selected.family !== 'antigravity'}<p class="group-description">{tr('Existing accounts are in Subscription Management, including accounts hidden from Home.')}</p>{/if}
   {#if ['claude', 'codex'].includes(selected.family)}{#key selected.family}<AccountOnboarding setup={setup?.provider === selected.family ? setup : undefined} {onSetupChange} family={selected.family} {send} busy={disabled} {language} onConnected={accounts => { const added = accounts[0]; if (added) complete(label(added)); }}/>{/key}{/if}
   {#if selected.family === 'antigravity'}<AntigravityOnboarding {send} busy={disabled} {language} onConnected={added => complete(label(added))}/>{/if}
  {/if}
