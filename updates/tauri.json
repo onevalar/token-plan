@@ -1,23 +1,23 @@
 {
-  "version": "2.3.6",
-  "notes": "# TokenPlan 2.3.6\n\n- Antigravity 支持通过浏览器添加多个 Google 账号，并分别查看用量。\n- 新增 OpenAI API 和 Anthropic API 的组织用量统计，优化首页用量样式与统计图表。\n- 改善面板透明度、可读性和导航，纳入 Ubuntu 的系统代理、托盘和窗口隐藏修复。\n\nmacOS、Windows 和 Linux AppImage 用户可在软件内检查更新。Ubuntu DEB 用户请下载安装新版 DEB。\n",
-  "pub_date": "2026-12-01T06:37:03.387Z",
+  "version": "2.3.7",
+  "notes": "# TokenPlan 2.3.7\n\n- 修复 Antigravity 添加第二个 Google 账号时被已有账号限制的问题。完成浏览器授权后，可以分别查看两个账号的用量。\n- 简化 Google 登录按钮和授权提示文案。\n\nmacOS、Windows 和 Linux AppImage 用户可在软件内检查更新。Ubuntu DEB 用户请下载安装新版 DEB。\n",
+  "pub_date": "2026-12-01T08:50:24.525Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S01VMkQ5dmtScGNja1dYVVdtYzlGYW1temJBbjV0VkUwbWhBbk1vejlYbTIzUDlTaVFXcVhSS2ZaZ2gxaENQSDF2TnhUZXhZSGpuTytiK2R5QSszeGdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTA2OTE1CWZpbGU6VG9rZW5QbGFuLmFwcC50YXIuZ3oJdmVyc2lvbjoyLjMuNgpUR0RMUkNRN0tEcHlLY1JMQUFob3BHWHR5KzlOdDB4UVhnNWpQb0lGQVE0SldyMkY1Y2RTaTZhdGIvL0M2NUVObjZiZ1IxcTlSQTUyOEl4cHA0K09DQT09Cg==",
-      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.6/TokenPlan.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0xrL0VsWmdJWUxackdiWjVRZlkrZTVnejM0VVppN2FtdHFMSkdEYi9Od2UxekdjcmFYWHlwM1Zwa2FlWDNucEg3cStEWTFKMmlYdVlEVlFzMUxnYWdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTE0NjAzCWZpbGU6VG9rZW5QbGFuLmFwcC50YXIuZ3oJdmVyc2lvbjoyLjMuNwoyK3FZcmNEWU5QRWJhUGNMYVJLSEorNWtjcFRrSXdUSm5xcEVwZmZ4a3Z4R2VRei9VUWNzcDB5Q0gwYmNPRSthSmNrRnBYUVl3bHFweWdlMXJFK0REZz09Cg==",
+      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.7/TokenPlan.app.tar.gz"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0FyNVRqZzJBaTI2bWFwNWQ1U2JuNUo2M1FwbmgrWVUrYlprMGsvTnBRakgrKzdWZm5BcXpVNXJHMFZ3YVJmTVVndDRMNmJ2Um5RTGNYQ2luRDFYbEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTA2NDY5CWZpbGU6VG9rZW5QbGFuXzIuMy42X3g2NC1zZXR1cC5leGUJdmVyc2lvbjoyLjMuNgpkNUFXN3ptTFBEN2JtNGRkVy84dHZ0N1EwOHNJRVFnSWZ1YzN1dzRnb0VzaHpZU0Z4ZG1JMGlqV1k5dFBvLzRYS3RaM2hTZmd3dTJPQUhQWmRyVEVBdz09Cg==",
-      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.6/TokenPlan_2.3.6_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S1BXd1ljdWFobkJqb2QxNGlobWxMTDVoN2lhMERMNytCamlEMXdxQURYcVplOWVUQVpKWnZJTzQ5WU91T2JUblZja0lCaVZPdFZ0NnoxbkgwMU5SWXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTEzMTIyCWZpbGU6VG9rZW5QbGFuXzIuMy43X3g2NC1zZXR1cC5leGUJdmVyc2lvbjoyLjMuNwpmSXlnYmk1eUFuOVE1aUtOT2RjSzhSanB6YWdnUTd1VGxVNFQ5WWNHbit2Skd1M2NHZTR4V3pnQTJGRHFSRkZOMjN2R0dxZk1JZXl0RVVsZm5TYlpDdz09Cg==",
+      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.7/TokenPlan_2.3.7_x64-setup.exe"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S09oc2tCZlJqN0xDVVlmeXlaeGFNb2xWRkhUZGpNbnpWRC81TG5uOUN0UnV4N2o1czJicmx1ZUp0RHZoZVh5RytWSVY2Rlg2K1NlOG5KbitONVQxTndvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTA2NDkxCWZpbGU6VG9rZW5QbGFuXzIuMy42X2FtZDY0LkFwcEltYWdlCXZlcnNpb246Mi4zLjYKUzdrWDVLaWMxckozMTZOaFkyY0FFRW11MHVsZFRVSE5IL1JKUjJTQzNFWXJFYUhNTFJzTCtmcU5ZcWhxNmJyQ3FLZVNZY25HRlg4a3cvUHI0Umx0Q1E9PQo=",
-      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.6/TokenPlan_2.3.6_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0VQbk83RGJEOEhtQXhqTW4wRlNvUFg2VlFQb1ZjU2dEck5Pa0crODdFcGNWTU9TNkpweXB0d05uUFVwbmZWZFg3MWFkTWQ4N1Z5UndBUkVranhZSGd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTEzMzkyCWZpbGU6VG9rZW5QbGFuXzIuMy43X2FtZDY0LkFwcEltYWdlCXZlcnNpb246Mi4zLjcKYzNUbXdsc0d6QXhxcFFoeS9HM21Ea2RkdEVldE1MSTNaR05GSFQxZ0tOM29nOER4bElIclpxSGVpbmlQUlgrL1lWbzIrRlc1VDkxbEE2VFBWQ0pyQXc9PQo=",
+      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.7/TokenPlan_2.3.7_amd64.AppImage"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S01VMkQ5dmtScGNja1dYVVdtYzlGYW1temJBbjV0VkUwbWhBbk1vejlYbTIzUDlTaVFXcVhSS2ZaZ2gxaENQSDF2TnhUZXhZSGpuTytiK2R5QSszeGdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTA2OTE1CWZpbGU6VG9rZW5QbGFuLmFwcC50YXIuZ3oJdmVyc2lvbjoyLjMuNgpUR0RMUkNRN0tEcHlLY1JMQUFob3BHWHR5KzlOdDB4UVhnNWpQb0lGQVE0SldyMkY1Y2RTaTZhdGIvL0M2NUVObjZiZ1IxcTlSQTUyOEl4cHA0K09DQT09Cg==",
-      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.6/TokenPlan.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0xrL0VsWmdJWUxackdiWjVRZlkrZTVnejM0VVppN2FtdHFMSkdEYi9Od2UxekdjcmFYWHlwM1Zwa2FlWDNucEg3cStEWTFKMmlYdVlEVlFzMUxnYWdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTE0NjAzCWZpbGU6VG9rZW5QbGFuLmFwcC50YXIuZ3oJdmVyc2lvbjoyLjMuNwoyK3FZcmNEWU5QRWJhUGNMYVJLSEorNWtjcFRrSXdUSm5xcEVwZmZ4a3Z4R2VRei9VUWNzcDB5Q0gwYmNPRSthSmNrRnBYUVl3bHFweWdlMXJFK0REZz09Cg==",
+      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.7/TokenPlan.app.tar.gz"
     }
   }
 }
