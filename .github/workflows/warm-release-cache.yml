@@ -74,6 +74,7 @@ jobs:
             rust-release-v1-${{ runner.os }}-${{ runner.arch }}-
       - name: Warm release compilation
         run: |
+          find ~/.cargo/registry/src ~/.cargo/git/checkouts -type f -exec touch -h -t 200001010000 {} + 2>/dev/null || true
           cargo build --locked --release --target aarch64-apple-darwin --manifest-path src-tauri/Cargo.toml
           cargo build --locked --release --target x86_64-apple-darwin --manifest-path src-tauri/Cargo.toml
       - name: Save release build cache
