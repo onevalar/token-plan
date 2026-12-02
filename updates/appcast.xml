@@ -1,7 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
-        <item><title>TokenPlan 2.3.8</title><sparkle:version>1796194924</sparkle:version><sparkle:shortVersionString>2.3.8</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.8
+        <item><title>TokenPlan 2.3.9</title><sparkle:version>1796199676</sparkle:version><sparkle:shortVersionString>2.3.9</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.9
+
+- 首页只有一个 OpenAI 账号（Codex 或 OpenAI API）时，图标、名称和套餐显示在同一行，不再多占一行标题。
+- 同时有多个 Codex 或 OpenAI API 账号时，仍按 OpenAI 分组显示，便于区分。
+
+macOS、Windows 和 Linux AppImage 用户可在软件内检查更新。Ubuntu DEB 用户请下载安装新版 DEB。
+&lt;/pre&gt;</description><enclosure url="https://github.com/onevalar/token-plan/releases/download/v2.3.9/TokenPlan_2.3.9_universal.dmg" length="31361692" type="application/octet-stream" sparkle:edSignature="i9JvkilvrLMEs9cns3K0UmQxMscATlsI1xPSShcG/haqcdvQIBgk5QtM3FWm3FYIVIEFdrfxCQOYQJIWUSg+Dw==" /></item><item><title>TokenPlan 2.3.8</title><sparkle:version>1796194924</sparkle:version><sparkle:shortVersionString>2.3.8</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.8
 
 - 新增「通用设置 → 启动 → 登录时启动」，默认开启，可随时关闭。
 - 首页布局更紧凑，单账号不再显示邮箱，多账号托盘角标更新。

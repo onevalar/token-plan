@@ -1,23 +1,23 @@
 {
-  "version": "2.3.8",
-  "notes": "# TokenPlan 2.3.8\n\n- 新增「通用设置 → 启动 → 登录时启动」，默认开启，可随时关闭。\n- 首页布局更紧凑，单账号不再显示邮箱，多账号托盘角标更新。\n\nmacOS、Windows 和 Linux AppImage 用户可在软件内检查更新。Ubuntu DEB 用户请下载安装新版 DEB。\n",
-  "pub_date": "2026-12-02T07:13:26.082Z",
+  "version": "2.3.9",
+  "notes": "# TokenPlan 2.3.9\n\n- 首页只有一个 OpenAI 账号（Codex 或 OpenAI API）时，图标、名称和套餐显示在同一行，不再多占一行标题。\n- 同时有多个 Codex 或 OpenAI API 账号时，仍按 OpenAI 分组显示，便于区分。\n\nmacOS、Windows 和 Linux AppImage 用户可在软件内检查更新。Ubuntu DEB 用户请下载安装新版 DEB。\n",
+  "pub_date": "2026-12-02T08:35:21.512Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0h6YTNkYzRxNXliTkYxN2NKUVlIUEVSa1dsQmVCZlN3MzBsL0duYWRZNDlxb29FNWJWUkRNeUlJYk1QQTg3dmg5TXVzMU5tcDloVTZjYnViS3ZxQmdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTk1NTU5CWZpbGU6VG9rZW5QbGFuLmFwcC50YXIuZ3oJdmVyc2lvbjoyLjMuOApTUlFxWmFJSnljOGxIZHJmemhZVVg4QWNkUEovamFXcFFWclRKVG1DM3FLRjNyNmpnZkM0QjVXa3FveTRYRUUwVGZQVk1UVmFLZ2M3aldRRkhZWlBCdz09Cg==",
-      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.8/TokenPlan.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0xFYndyZEFwVHBpRktRa1BET2NOc1pxYmFNU3p3YlVRaTY5aWpub01Ccnp1bXVWc3krU0wzRVlIMVAxQklkbDVmVmt2TGZ0azRZL0Jmaktua0ZSNVFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjAwNDYzCWZpbGU6VG9rZW5QbGFuLmFwcC50YXIuZ3oJdmVyc2lvbjoyLjMuOQpGL2FCRWZPd3oyYktoanl4UzArQktHNE5PbFdKOUZEbHdDTjJNdENQQnZWY0QvSU5rc05LUmtjQlBDMTI2cUxnZUZNQUJBSm12T3pWdmhQMVBVYkxBZz09Cg==",
+      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.9/TokenPlan.app.tar.gz"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0xmMzlRamZXaU5xSGplc1BTSjZjei9sT3dhNnE2S2IwWUZGQS9ZNUFzeGJ1RGl6QjNiYnVrTkVZZGdNNUJDM2tBbExKSmJkU0E3MTQ1eW9XNjRmdHdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTk1MDMwCWZpbGU6VG9rZW5QbGFuXzIuMy44X3g2NC1zZXR1cC5leGUJdmVyc2lvbjoyLjMuOAo5YUs3MnBZbGFMTFdTYXpoVHJBbS9xSlk1ODlsSzFxdGlLblVUdU0yd0tiY1BKT0ZOYVZKNEQra0xMclhCazZEN0hQVkRrN1dqVFFKdlJmcG5iNlZEZz09Cg==",
-      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.8/TokenPlan_2.3.8_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S09ZYXdHaU9lRFlYSERwUzd5N0JkYldJVWFaQkgyZ3NNWW9IVExlZlI0ZHRCWXJRM0tnZm5Yck9JSTJ0ZHpQeWU4NUVUR2hQWkhES1pVanVvMUwvN3c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTk5OTY2CWZpbGU6VG9rZW5QbGFuXzIuMy45X3g2NC1zZXR1cC5leGUJdmVyc2lvbjoyLjMuOQpTbU8vL0RrK2dKaXhYR0t0QjlSSU5reDFuUkxYQUhkYzVoVXF3dlBSVUljUTY1VEcyTXR5UUZuS21YY3VqcXcyMEZNdWpsVTRVQ2JBb1c1UlgwSFVBUT09Cg==",
+      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.9/TokenPlan_2.3.9_x64-setup.exe"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0FFVXRtWDczcUxIU1p6K0l6Q2tvYU11ejJMYTdrbXRZK3lZUHZWc2lDei9aVHZxYUZ6K2orV0dEemxicGhFQ0haeGl1RzdzMi9JbHZHNlNYRFdoZVF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTk0OTQzCWZpbGU6VG9rZW5QbGFuXzIuMy44X2FtZDY0LkFwcEltYWdlCXZlcnNpb246Mi4zLjgKNjJPUzFmMlpUOXBmWEUwTHh1M3Jic21MekxpcHRKTTZnK014VkVxSUNrYkNZRy9HblpBeVdtcStpVWd6UG5XV1RqYVZuMFJJRnBSWUZZNDllZ3J0RHc9PQo=",
-      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.8/TokenPlan_2.3.8_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0FXS0xnSVpQdEhhdm9HanN3U1h4U2ZibEZYSW8zVnQ3aVdBQXQ0M2swbG13Q3oyZTRuT1VtS2tnaC9qSFZJVDFMaDhnTTBXQ0VWcFpaSFNxaHcraWc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjAwMDQzCWZpbGU6VG9rZW5QbGFuXzIuMy45X2FtZDY0LkFwcEltYWdlCXZlcnNpb246Mi4zLjkKK3h1VGlkdEhSZHl6R21acWhsNWJLWXB2T1BwOHhWekljQktKTmpGZUt3Y1BwT3dCdDROd095dncwcTFlRk5HUmVFWFVFcWozNjYyVGNPT04zQmJKQ2c9PQo=",
+      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.9/TokenPlan_2.3.9_amd64.AppImage"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0h6YTNkYzRxNXliTkYxN2NKUVlIUEVSa1dsQmVCZlN3MzBsL0duYWRZNDlxb29FNWJWUkRNeUlJYk1QQTg3dmg5TXVzMU5tcDloVTZjYnViS3ZxQmdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTk1NTU5CWZpbGU6VG9rZW5QbGFuLmFwcC50YXIuZ3oJdmVyc2lvbjoyLjMuOApTUlFxWmFJSnljOGxIZHJmemhZVVg4QWNkUEovamFXcFFWclRKVG1DM3FLRjNyNmpnZkM0QjVXa3FveTRYRUUwVGZQVk1UVmFLZ2M3aldRRkhZWlBCdz09Cg==",
-      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.8/TokenPlan.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUZDAvZHhCYm02S0xFYndyZEFwVHBpRktRa1BET2NOc1pxYmFNU3p3YlVRaTY5aWpub01Ccnp1bXVWc3krU0wzRVlIMVAxQklkbDVmVmt2TGZ0azRZL0Jmaktua0ZSNVFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjAwNDYzCWZpbGU6VG9rZW5QbGFuLmFwcC50YXIuZ3oJdmVyc2lvbjoyLjMuOQpGL2FCRWZPd3oyYktoanl4UzArQktHNE5PbFdKOUZEbHdDTjJNdENQQnZWY0QvSU5rc05LUmtjQlBDMTI2cUxnZUZNQUJBSm12T3pWdmhQMVBVYkxBZz09Cg==",
+      "url": "https://github.com/onevalar/token-plan/releases/download/v2.3.9/TokenPlan.app.tar.gz"
     }
   }
 }
