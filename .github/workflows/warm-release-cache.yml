@@ -1,0 +1,80 @@
+name: Warm release build cache
+
+# GitHub scopes caches to the ref that saves them, and releases run from tags.
+# Rebuilding main here stores the release artifacts in the default-branch scope,
+# which the next tag release can restore.
+on:
+  workflow_run:
+    workflows: ['Publish TokenPlan']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: platforms/tauri
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platforms/tauri/package-lock.json
+      - uses: dtolnay/rust-toolchain@1.90.0
+        with:
+          targets: x86_64-apple-darwin
+      - name: Identify Swift compiler cache
+        id: compiler
+        run: python3 ../../script/ci/compiler_cache_key.py
+      - name: Restore prebuilt Swift helper
+        id: helper-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: platforms/tauri/src-tauri/binaries
+          key: swift-helper-v1-${{ runner.arch }}-${{ steps.compiler.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}-${{ hashFiles('Package.swift', 'Sources/**') }}
+      - run: npm ci
+      - run: npm run build
+      - name: Build native helper
+        if: steps.helper-cache.outputs.cache-hit != 'true'
+        env:
+          TOKENPLAN_UNIVERSAL: 'true'
+        run: npm run prepare:bridge
+      - name: Save prebuilt Swift helper
+        if: steps.helper-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: platforms/tauri/src-tauri/binaries
+          key: ${{ steps.helper-cache.outputs.cache-primary-key }}
+      - name: Restore release build cache
+        id: release-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            platforms/tauri/src-tauri/target/aarch64-apple-darwin/release
+            platforms/tauri/src-tauri/target/x86_64-apple-darwin/release
+            platforms/tauri/src-tauri/target/universal-apple-darwin/release
+          key: rust-release-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('platforms/tauri/src-tauri/Cargo.lock', 'platforms/tauri/rust-toolchain.toml') }}
+          restore-keys: |
+            rust-release-v1-${{ runner.os }}-${{ runner.arch }}-
+      - name: Warm release compilation
+        run: |
+          cargo build --locked --release --target aarch64-apple-darwin --manifest-path src-tauri/Cargo.toml
+          cargo build --locked --release --target x86_64-apple-darwin --manifest-path src-tauri/Cargo.toml
+      - name: Save release build cache
+        if: steps.release-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            platforms/tauri/src-tauri/target/aarch64-apple-darwin/release
+            platforms/tauri/src-tauri/target/x86_64-apple-darwin/release
+            platforms/tauri/src-tauri/target/universal-apple-darwin/release
+          key: ${{ steps.release-cache.outputs.cache-primary-key }}

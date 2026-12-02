@@ -80,6 +80,17 @@ jobs:
           key: swift-v1-${{ runner.arch }}-${{ steps.compiler.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}-${{ hashFiles('Package.swift', 'Sources/**', 'Tests/**') }}
           restore-keys: |
             swift-v1-${{ runner.arch }}-${{ steps.compiler.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}-
+      # The helper build is the slowest Swift step; reuse its exact output when the
+      # Swift sources are unchanged instead of rebuilding both architectures.
+      - name: Restore prebuilt Swift helper
+        if: runner.os == 'macOS'
+        id: helper-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: platforms/tauri/src-tauri/binaries
+          key: swift-helper-v1-${{ runner.arch }}-${{ steps.compiler.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}-${{ hashFiles('Package.swift', 'Sources/**') }}
+          restore-keys: |
+            swift-helper-v1-${{ runner.arch }}-${{ steps.compiler.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}-
       - run: npm ci
       - run: npm run build
       - name: Native backend regression checks
@@ -88,9 +99,16 @@ jobs:
           dotnet run --project ../desktop/TokenPlan.Core.Tests -c Release
           dotnet run --project ../desktop/TokenPlan.Bridge.Tests -c Release
       - name: Build native helper
+        if: runner.os != 'macOS' || steps.helper-cache.outputs.cache-hit != 'true'
         env:
           TOKENPLAN_UNIVERSAL: ${{ runner.os == 'macOS' && 'true' || 'false' }}
         run: npm run prepare:bridge
+      - name: Save prebuilt Swift helper
+        if: runner.os == 'macOS' && github.ref == 'refs/heads/main' && steps.helper-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: platforms/tauri/src-tauri/binaries
+          key: ${{ steps.helper-cache.outputs.cache-primary-key }}
       - name: Build Tauri shell
         run: |
           # Restage fresh helper resources even after restoring build-script outputs.
@@ -134,6 +152,25 @@ jobs:
           # Developer ID, hardened runtime and secure timestamp before notarization.
           codesign --force --deep --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" src-tauri/binaries/Sparkle.framework
           codesign --verify --deep --strict src-tauri/binaries/Sparkle.framework
+      # Release compilation is the dominant cost and never reuses debug artifacts.
+      # The warm-release-cache workflow fills this from main, where GitHub lets the
+      # next tag release restore it.
+      - name: Restore release build cache
+        if: ${{ !inputs.checks_only }}
+        id: release-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            platforms/tauri/src-tauri/target/release
+            platforms/tauri/src-tauri/target/aarch64-apple-darwin/release
+            platforms/tauri/src-tauri/target/x86_64-apple-darwin/release
+            platforms/tauri/src-tauri/target/universal-apple-darwin/release
+          key: rust-release-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('platforms/tauri/src-tauri/Cargo.lock', 'platforms/tauri/rust-toolchain.toml') }}
+          restore-keys: |
+            rust-release-v1-${{ runner.os }}-${{ runner.arch }}-
+      - name: Clear restored installers before packaging
+        if: ${{ !inputs.checks_only }}
+        run: rm -rf src-tauri/target/*/release/bundle src-tauri/target/release/bundle
       - name: Package signed updater artifacts
         if: ${{ !inputs.checks_only }}
         shell: bash
@@ -190,6 +227,16 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
           RELEASE_SOURCE: ${{ inputs.source_ref }}
           RELEASE_PACKAGE_RUN: ${{ github.run_id }}
+      - name: Save release build cache
+        if: ${{ !inputs.checks_only && github.ref == 'refs/heads/main' && steps.release-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            platforms/tauri/src-tauri/target/release
+            platforms/tauri/src-tauri/target/aarch64-apple-darwin/release
+            platforms/tauri/src-tauri/target/x86_64-apple-darwin/release
+            platforms/tauri/src-tauri/target/universal-apple-darwin/release
+          key: ${{ steps.release-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
