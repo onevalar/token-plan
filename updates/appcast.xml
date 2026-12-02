@@ -1,7 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
-        <item><title>TokenPlan 2.3.7</title><sparkle:version>1796113852</sparkle:version><sparkle:shortVersionString>2.3.7</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.7
+        <item><title>TokenPlan 2.3.8</title><sparkle:version>1796194924</sparkle:version><sparkle:shortVersionString>2.3.8</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.8
+
+- 新增「通用设置 → 启动 → 登录时启动」，默认开启，可随时关闭。
+- 首页布局更紧凑，单账号不再显示邮箱，多账号托盘角标更新。
+
+macOS、Windows 和 Linux AppImage 用户可在软件内检查更新。Ubuntu DEB 用户请下载安装新版 DEB。
+&lt;/pre&gt;</description><enclosure url="https://github.com/onevalar/token-plan/releases/download/v2.3.8/TokenPlan_2.3.8_universal.dmg" length="31361456" type="application/octet-stream" sparkle:edSignature="W/K6MVi5GGlSS8e4B/uWa0KFwoX6KJHaspjVV5/wpkVMF8PeJB/0yO+pKx2LxcmmpgEZfEm6LO6rksm3BgCuBw==" /></item><item><title>TokenPlan 2.3.7</title><sparkle:version>1796113852</sparkle:version><sparkle:shortVersionString>2.3.7</sparkle:shortVersionString><sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion><description>&lt;pre&gt;# TokenPlan 2.3.7
 
 - 修复 Antigravity 添加第二个 Google 账号时被已有账号限制的问题。完成浏览器授权后，可以分别查看两个账号的用量。
 - 简化 Google 登录按钮和授权提示文案。
