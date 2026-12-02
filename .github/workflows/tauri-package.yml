@@ -176,7 +176,15 @@ jobs:
           node scripts/smoke-bridge.mjs 'src-tauri/target/universal-apple-darwin/release/bundle/macos/TokenPlan.app/Contents/Helpers/TokenPlan Bridge.app/Contents/MacOS/tokenplan-bridge' --production-defaults
       - name: Record signed release package
         if: inputs.release_artifacts
-        run: python3 ../../script/ci/tauri_release_packages.py record src-tauri/target transition --platform "$RUNNER_OS"
+        run: |
+          # Tauri also signs the manual-install DEB. Its detached signature is not
+          # uploaded; keep it outside the bundle inventory after signature checks.
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            for sig in src-tauri/target/release/bundle/deb/*.deb.sig; do
+              if [[ -f "$sig" ]]; then mv "$sig" "$RUNNER_TEMP/"; fi
+            done
+          fi
+          python3 ../../script/ci/tauri_release_packages.py record src-tauri/target transition --platform "$RUNNER_OS"
         shell: bash
         env:
           RELEASE_VERSION: ${{ inputs.version }}
