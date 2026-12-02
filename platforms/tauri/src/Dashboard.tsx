@@ -26,12 +26,13 @@ export function accountGroups(accounts:Account[]) {
 export function dashboardGroups(accounts:Account[]) {
  const visible=accounts.filter(a=>a.enabled);
  const isOpenAI=(a:Account)=>a.family==='codex'||a.family==='openai';
+ const openAIAccounts=visible.filter(isOpenAI);
  const first=visible.findIndex(isOpenAI);
  const groups:{openAI:boolean;accounts:Account[]}[]=[];
  let pending:Account[]=[];
  const flush=()=>{if(pending.length){groups.push({openAI:false,accounts:pending});pending=[];}};
  visible.forEach((account,index)=>{
-  if(index===first){flush();groups.push({openAI:true,accounts:visible.filter(isOpenAI)});}
+  if(index===first){flush();groups.push({openAI:openAIAccounts.length>1,accounts:openAIAccounts});}
   if(!isOpenAI(account))pending.push(account);
  });
  flush();return groups;

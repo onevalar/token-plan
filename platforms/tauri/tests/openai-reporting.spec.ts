@@ -39,14 +39,21 @@ for(const scenario of ['both','codex','api','multiple'] as const)test(`OpenAI ho
  const codex={...state.accounts[2],id:'codex',family:'codex',name:'Codex',enabled:true};
  const api={...codex,id:'openai',family:'openai',name:'OpenAI API',email:'',plan:''};
  const other={...state.accounts[0],enabled:true};
- state.accounts=scenario==='codex'?[codex]:scenario==='api'?[api]:scenario==='multiple'?[codex,other,{...codex,id:'codex-second',email:'second@example.com'},api]:[codex,other,api];
+ state.accounts=scenario==='codex'?[codex,{...api,enabled:false}]:scenario==='api'?[api]:scenario==='multiple'?[codex,other,{...codex,id:'codex-second',email:'second@example.com'},api]:[codex,other,api];
  await mockDesktop(page,'en',false,state);await page.goto('/');
+ if(scenario==='codex'||scenario==='api'){
+  const home=page.locator('.dashboard');
+  await expect(home.getByRole('heading')).toHaveText([scenario==='codex'?'Codex':'OpenAI API']);
+  const entry=home.locator('.account-detail-entry');await expect(entry.locator('.provider-logo')).toBeVisible();
+  await entry.screenshot({path:`test-results-navigation/single-${scenario}-${info.project.name}.png`});
+  await entry.click();await expect(page.getByRole('button',{name:'Back',exact:true})).toBeVisible();return;
+ }
  const group=page.locator('.openai-group');
  await expect(group).toHaveCount(1);
  await expect(group.locator('.openai-heading')).toHaveText('OpenAI');
- await expect(group.locator('.account-block')).toHaveCount(scenario==='multiple'?3:scenario==='both'?2:1);
- await expect(group.locator('.provider[data-provider="codex"]')).toHaveCount(scenario==='api'?0:1);
- await expect(group.locator('.provider[data-provider="openai"]')).toHaveCount(scenario==='codex'?0:1);
+ await expect(group.locator('.account-block')).toHaveCount(scenario==='multiple'?3:2);
+ await expect(group.locator('.provider[data-provider="codex"]')).toHaveCount(1);
+ await expect(group.locator('.provider[data-provider="openai"]')).toHaveCount(1);
  if(scenario==='both'){
   await expect(group.locator('.identity-line h2')).toHaveText(['Codex','API']);
   await page.screenshot({path:`test-results-navigation/openai-group-${info.project.name}.png`,fullPage:true});
