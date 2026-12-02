@@ -152,33 +152,6 @@ jobs:
           # Developer ID, hardened runtime and secure timestamp before notarization.
           codesign --force --deep --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" src-tauri/binaries/Sparkle.framework
           codesign --verify --deep --strict src-tauri/binaries/Sparkle.framework
-      # Release compilation is the dominant cost and never reuses debug artifacts.
-      # The warm-release-cache workflow fills this from main, where GitHub lets the
-      # next tag release restore it.
-      - name: Restore release build cache
-        if: ${{ !inputs.checks_only }}
-        id: release-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            platforms/tauri/src-tauri/target/release
-            platforms/tauri/src-tauri/target/aarch64-apple-darwin/release
-            platforms/tauri/src-tauri/target/x86_64-apple-darwin/release
-            platforms/tauri/src-tauri/target/universal-apple-darwin/release
-          key: rust-release-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('platforms/tauri/src-tauri/Cargo.lock', 'platforms/tauri/rust-toolchain.toml') }}
-          restore-keys: |
-            rust-release-v1-${{ runner.os }}-${{ runner.arch }}-
-      - name: Clear restored installers before packaging
-        if: ${{ !inputs.checks_only }}
-        run: rm -rf src-tauri/target/*/release/bundle src-tauri/target/release/bundle
-      # Restored files carry extraction-time mtimes, which Cargo reads as newer than
-      # the cached fingerprints and answers with a full rebuild. The contents are
-      # unchanged, so give both crate sources and compiled artifacts their age back.
-      - name: Age restored build inputs and artifacts
-        if: ${{ !inputs.checks_only }}
-        run: |
-          find ~/.cargo/registry/src ~/.cargo/git/checkouts src-tauri/target/*/release src-tauri/target/release \
-            -type f -exec touch -h -t 200001010000 {} + 2>/dev/null || true
       - name: Package signed updater artifacts
         if: ${{ !inputs.checks_only }}
         shell: bash
@@ -235,16 +208,6 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
           RELEASE_SOURCE: ${{ inputs.source_ref }}
           RELEASE_PACKAGE_RUN: ${{ github.run_id }}
-      - name: Save release build cache
-        if: ${{ !inputs.checks_only && github.ref == 'refs/heads/main' && steps.release-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            platforms/tauri/src-tauri/target/release
-            platforms/tauri/src-tauri/target/aarch64-apple-darwin/release
-            platforms/tauri/src-tauri/target/x86_64-apple-darwin/release
-            platforms/tauri/src-tauri/target/universal-apple-darwin/release
-          key: ${{ steps.release-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

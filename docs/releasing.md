@@ -43,10 +43,9 @@ NSIS installer are for first installs, see `docs/desktop-clients.md#installers`.
   Main CI prepares separate Rust dependency,
   Swift build and NuGet caches on `main`, where future release tags can restore them. Tag-only caches cannot be reused by another tag
   ([GitHub cache scope](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache)).
-  The same rule covers release builds: each tag run restores a release-profile Rust cache and a prebuilt Swift helper, and the
-  `Warm release build cache` workflow rebuilds `main` after a successful publication to refresh both for the next tag. That release
-  compile is the dominant packaging cost, so a warm cache removes most of it; the first release after a dependency change still
-  compiles from scratch.
+  Release packaging reuses the prebuilt Swift helper the same way: main CI saves it, so a release with unchanged Swift sources
+  skips the multi-architecture helper build. Rust release compilation is not cached; Cargo treats freshly restored artifacts as
+  newer than their fingerprints and rebuilds them, so a target-directory cache does not shorten packaging.
   Node and NuGet use setup-action caches. Rust uses `rust-cache` to retain compatible dependencies and discard workspace binaries and
   incremental intermediates. Its key follows the OS, architecture, compiler and dependency locks, not each source commit. Swift keys
   follow Xcode/Swift, dependency locks and actual Swift package inputs, not unrelated web or documentation commits. Swift is saved before
