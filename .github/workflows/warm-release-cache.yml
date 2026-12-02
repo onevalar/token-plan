@@ -32,6 +32,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.90.0
         with:
           targets: x86_64-apple-darwin
+      # Same registry and debug target cache as the package job, so the restored
+      # release artifacts compare against the same crate sources.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: platforms/tauri/src-tauri
+          shared-key: tauri-macos-26-ARM64
+          cache-bin: false
       - name: Identify Swift compiler cache
         id: compiler
         run: python3 ../../script/ci/compiler_cache_key.py
