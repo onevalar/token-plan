@@ -171,12 +171,14 @@ jobs:
       - name: Clear restored installers before packaging
         if: ${{ !inputs.checks_only }}
         run: rm -rf src-tauri/target/*/release/bundle src-tauri/target/release/bundle
-      # Restored crate sources otherwise look newer than the cached fingerprints,
-      # which makes Cargo rebuild every dependency. Their contents are unchanged.
-      - name: Age restored crate sources
+      # Restored files carry extraction-time mtimes, which Cargo reads as newer than
+      # the cached fingerprints and answers with a full rebuild. The contents are
+      # unchanged, so give both crate sources and compiled artifacts their age back.
+      - name: Age restored build inputs and artifacts
         if: ${{ !inputs.checks_only }}
         run: |
-          find ~/.cargo/registry/src ~/.cargo/git/checkouts -type f -exec touch -h -t 200001010000 {} + 2>/dev/null || true
+          find ~/.cargo/registry/src ~/.cargo/git/checkouts src-tauri/target/*/release src-tauri/target/release \
+            -type f -exec touch -h -t 200001010000 {} + 2>/dev/null || true
       - name: Package signed updater artifacts
         if: ${{ !inputs.checks_only }}
         shell: bash
