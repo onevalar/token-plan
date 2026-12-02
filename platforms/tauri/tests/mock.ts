@@ -45,6 +45,10 @@ export async function mockDesktop(page:Page,language='zh-Hans',cloud=false,data:
     if(command==='account_directory'){((window as any).__directories??=[]).push(args);if(args.directory==='invalid')throw 'invalid_directory';return;}
     if(command==='open_link'){((window as any).__openedLinks??=[]).push(args.url);return;}
     if(command==='hide'){(window as any).__panelHides=((window as any).__panelHides??0)+1;return;}
+    if(command==='launch_at_login'){
+     if(typeof args?.enabled==='boolean')localStorage.setItem('fixture.startup',String(args.enabled));
+     return [localStorage.getItem('fixture.startup')!=='false',false];
+    }
     if(command==='shortcut_capture'){(window as any).__shortcutPaused=args.paused;return;}
     if(command==='plugin:app|version')return '0.0.0';
     if(command==='panel_frame')return {reduceTransparency:false,...((window as any).__panelFrame??{platform:'macos',rounded:true})};

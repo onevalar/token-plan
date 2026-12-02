@@ -1106,6 +1106,7 @@
 "Start Antigravity or run `agy` and try again." = "请启动 Antigravity 或运行 `agy` 后重试。";
 "Start Over" = "重新开始";
 "Start at the hollow previous total, add each source’s change, and reach the filled current total. Colors identify sources; zero changes are short lines." = "从空心的上期总值开始，累加各来源的变化，到达实心的本期总值。颜色区分来源，短线表示零变化。";
+"Startup" = "启动";
 "Startup settings could not be saved. Check system permissions." = "无法保存开机启动设置，请检查系统权限。";
 "Status" = "状态";
 "Status Lights" = "状态信号灯";

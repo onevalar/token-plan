@@ -138,7 +138,8 @@ tray integration remain platform-specific. This change does not publish a releas
   accounts without covering keyboard-focused entries; selected usage styles and account order are unchanged.
   The More menu scrolls within short Home panels so its last action remains reachable by pointer and keyboard.
   Transparency supports arrow keys, Shift-arrow larger steps, Home and End; Alt-Left still goes back without changing it.
-- Each setting has one home. General Settings groups, in order: Appearance and Language (appearance, panel style, language), Usage Style, Home (density, used/remaining), Menu Bar (macOS), Data Refresh, then notifications and shortcuts. The Menu Bar group holds everything
+- **General Settings › Startup › Launch at Login** starts TokenPlan when you sign in to your desktop. The installed app enables it on the first run with this feature. Turn it off to start TokenPlan manually; reopening or updating the app does not turn it back on.
+- Each setting has one home. General Settings groups, in order: Appearance and Language (appearance, panel style, language), Usage Style, Home (density, used/remaining), Menu Bar (macOS), Data Refresh, Startup, then notifications and shortcuts. The Menu Bar group holds everything
   about the menu bar: a live preview at the top, style and icon position, and every shown account with its switch; a switched-on
   account lists its metrics with plus/minus controls to add or remove up to three for the menu bar. Hints about three rings or value-only metrics appear
   only when they apply. Order comes from Subscription Management, linked with Adjust Order.

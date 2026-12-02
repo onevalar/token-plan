@@ -49,6 +49,15 @@ test('contextual navigation scopes refresh and restores origin, range and scroll
  expect(Math.abs(await visible(page).evaluate(e=>e.scrollTop)-scroll)).toBeLessThanOrEqual(1);
 });
 
+test('launch at login starts enabled and can be disabled across launches',async({page})=>{
+ await setup(page);await menu(page,'通用设置');
+ const toggle=page.getByRole('switch',{name:'登录时启动'});
+ await expect(toggle).toBeChecked();await toggle.click();await expect(toggle).not.toBeChecked();
+ await page.reload();await menu(page,'通用设置');
+ await expect(toggle).toBeEnabled();await expect(toggle).not.toBeChecked();
+ await toggle.click();await expect(toggle).toBeChecked();
+});
+
 test('settings have compact labels, conditional interval, immediate saves and local failures',async({page})=>{
  await setup(page);await menu(page,'通用设置');
  await expect(page.getByRole('button',{name:'刷新',exact:true})).toHaveCount(0);

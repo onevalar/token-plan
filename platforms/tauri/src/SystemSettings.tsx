@@ -6,6 +6,24 @@ import {Switch} from './components/arc/switch/switch';
 import {providerText} from './providerText';
 import {Group,ToggleRow} from './preview/shared';
 import type {DesktopState,Send} from './desktop';
+
+function StartupSetting({t,busy}:{t:(key:string)=>string;busy:boolean}) {
+ const [enabled,setEnabled]=useState<boolean|null>(null),[pending,setPending]=useState(true),[failed,setFailed]=useState(false);
+ const retryValue=useRef<boolean|undefined>(undefined);
+ async function update(value?:boolean) {
+  retryValue.current=value;setPending(true);
+  try {
+   const [actual,warning]=await invoke<[boolean,boolean]>('launch_at_login',value===undefined?{}:{enabled:value});
+   if(warning&&value===undefined)retryValue.current=true;
+   setEnabled(actual);setFailed(warning);
+  }catch{setFailed(true);}finally{setPending(false);}
+ }
+ useEffect(()=>{void update();},[]);
+ return <Group title={t('Startup')}>
+  <ToggleRow label={t('Launch at Login')} checked={enabled===true} disabled={busy||pending||enabled===null} onCheckedChange={value=>void update(value)}/>
+  {failed&&<div className="appearance-notice" role="alert"><p>{t('Startup settings could not be saved. Check system permissions.')}</p><Button size="sm" variant="secondary" disabled={pending} onClick={()=>void update(retryValue.current)}>{t('Try Again')}</Button></div>}
+ </Group>;
+}
 export function SystemSettings({state,send,busy}:{state:DesktopState;send:Send;busy:boolean}) {
  const [error,setError]=useState(''),[pending,setPending]=useState(false),[recording,setRecording]=useState(false);
  const [notificationsOn,setNotificationsOn]=useState(()=>state.settings.notifications.some(Boolean));
@@ -24,6 +42,7 @@ export function SystemSettings({state,send,busy}:{state:DesktopState;send:Send;b
  }
  async function shortcut(value:string){setError('');setPending(true);try{await send({method:'settings',value:{shortcut:value}});}catch{setError('This shortcut is unavailable. Choose another combination.');}finally{await capture(false);setPending(false);}}
  return <section className="settings-list">
+ <StartupSetting t={t} busy={busy}/>
  <Group title={t('Notifications')}>
   <ToggleRow label={t('Enable Notifications')} disabled={busy||pending} checked={notificationsOn} onCheckedChange={on=>{if(!on)previous.current=[...state.settings.notifications];void notifications(on?(previous.current.some(Boolean)?previous.current:[true,false,false]):[false,false,false],on);}}/>
   {notificationsOn&&<div className="notification-options">{['Almost Out','Cutting It Close','Will Run Out'].map((label,i)=><div className="notification-row" key={label}><Switch label={t(label)} disabled={busy||pending} checked={state.settings.notifications[i]} onCheckedChange={on=>{const values=[...state.settings.notifications];values[i]=on;void notifications(values);}}/><p className="muted">{t(['Alert when a limit drops below 10% remaining.','Alert when a limit is projected to finish with little left.','Alert when a limit is projected to finish before it resets.'][i])}</p></div>)}</div>}

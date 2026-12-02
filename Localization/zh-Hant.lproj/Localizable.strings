@@ -1106,6 +1106,7 @@
 "Start Antigravity or run `agy` and try again." = "請啟動 Antigravity 或執行 `agy` 後再試。";
 "Start Over" = "重新開始";
 "Start at the hollow previous total, add each source’s change, and reach the filled current total. Colors identify sources; zero changes are short lines." = "從空心的上期總值開始，累加各來源的變化，到達實心的本期總值。顏色區分來源，短線表示零變化。";
+"Startup" = "啟動";
 "Startup settings could not be saved. Check system permissions." = "無法儲存啟動設定，請檢查系統權限。";
 "Status" = "狀態";
 "Status Lights" = "狀態信號燈";

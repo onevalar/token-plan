@@ -1106,6 +1106,7 @@
 "Start Antigravity or run `agy` and try again." = "Antigravity를 시작하거나 `agy`를 실행한 뒤 다시 시도하세요.";
 "Start Over" = "다시 시작";
 "Start at the hollow previous total, add each source’s change, and reach the filled current total. Colors identify sources; zero changes are short lines." = "빈 이전 합계에서 시작해 각 소스의 변화를 더하면 채워진 현재 합계에 도달합니다. 색상은 소스를 구분하고, 변화가 0이면 짧은 선으로 표시합니다.";
+"Startup" = "시작";
 "Startup settings could not be saved. Check system permissions." = "시작 설정을 저장할 수 없습니다. 시스템 권한을 확인하세요.";
 "Status" = "상태";
 "Status Lights" = "상태 표시등";

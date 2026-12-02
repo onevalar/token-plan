@@ -1,4 +1,5 @@
 T = {
+ 'Startup': ('启动','啟動','起動','시작'),
  # Home quota styles and details.
  'Instruments': ('仪表盘','儀表盤','計器','계기판'),
  'Cycles': ('周期','週期','サイクル','주기'),
